@@ -23,10 +23,9 @@
   badge.id = 'cw2-badge';
   badge.setAttribute('style', [
     'position:fixed', 'right:18px', 'bottom:18px', 'z-index:2147483647',
-    'padding:8px 12px', 'border-radius:8px', 'font:12px/1.4 -apple-system,sans-serif',
-    'background:rgba(255,255,255,.82)', 'color:#4F6BED', 'border:1px solid rgba(79,107,237,.28)',
-    'backdrop-filter:blur(14px) saturate(150%)', '-webkit-backdrop-filter:blur(14px) saturate(150%)',
-    'box-shadow:0 4px 16px rgba(79,107,237,.18)', 'cursor:pointer', 'max-width:300px'
+    'padding:8px 12px', 'border-radius:10px', 'font:12px/1.4 -apple-system,sans-serif',
+    'background:#fff', 'color:#4F6BED', 'border:1px solid #E7ECF5',
+    'box-shadow:0 2px 8px rgba(27,36,54,.08)', 'cursor:pointer', 'max-width:300px'
   ].join(';'));
   badge.textContent = 'CW2 bridge ready';
   badge.title = 'Click to open the SOE-CW2 side panel';

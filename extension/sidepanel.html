@@ -16,6 +16,18 @@
   <main>
     <section>
       <div class="section-head">
+        <h2>Conversation</h2>
+        <span class="badge" id="chat-count">0</span>
+        <button class="clear" id="clear-chat">Clear</button>
+      </div>
+      <p class="hint">Your questions and the AI's replies appear here as you chat.</p>
+      <div id="chat-list" class="chat-list">
+        <div class="empty"><span class="spark">◇</span><b>No conversation yet</b><span>Ask something on DeepSeek — your message and the reply show up here live.</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
         <h2>Captured XML</h2>
         <span class="badge" id="xml-count">0</span>
         <button class="clear" id="clear-xml">Clear</button>
@@ -40,6 +52,7 @@
   </main>
 
   <footer>
+    <button id="download-all" class="download-all">↓ Download all captured <span id="download-count">(0 items)</span></button>
     <a href="https://github.com/Yi-Lu2469117/SOE-CW2" target="_blank" rel="noreferrer">Source &amp; documentation →</a>
   </footer>
   <script src="sidepanel.js"></script>

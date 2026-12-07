@@ -7,232 +7,228 @@
 <title>SOE-CW2 · Live Demo</title>
 <style>
   :root{
-    --white:#FFFFFF;
-    --line:#E7ECF5;
-    --text:#1E293B;
-    --mute:#7A88A6;
-    --blue:#4F6BED;
-    --soft:#EAF0FF;
+    --line:#E7ECF5;--text:#1B2436;--mute:#8592A8;--blue:#4F6BED;--soft:#EAF0FF;
     --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
     --spring:cubic-bezier(.34,1.56,.64,1);
+    --blur:blur(18px) saturate(160%);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--white)}
-  .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+  body{
+    margin:0;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:var(--text);background:#fff;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 32px}
 
-  header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
-  .brand{font:600 13px var(--mono);letter-spacing:.02em}
-  .brand b{color:var(--blue)}
-  .brand span{color:var(--mute)}
-
+  /* sticky glass header */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(255,255,255,.72);
+    backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+    border-bottom:1px solid rgba(231,236,245,.9);
+  }
+  .head-inner{max-width:1120px;margin:0 auto;padding:18px 32px;display:flex;justify-content:space-between;align-items:center}
+  .logo{display:flex;align-items:center;gap:9px;font:600 14px var(--mono)}
+  .logo .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#6C86F5,#4F6BED);color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 4px 12px rgba(79,107,237,.28)}
+  .logo b{color:var(--blue)}
+  .nav{display:flex;align-items:center;gap:26px}
+  .nav a{color:var(--mute);text-decoration:none;font:12px var(--mono);transition:color .2s}
+  .nav a:hover{color:var(--blue)}
   .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    padding:11px 20px;border:1px solid var(--blue);border-radius:999px;
-    background:var(--blue);color:#fff;text-decoration:none;
-    font:600 12px var(--mono);cursor:pointer;
-    box-shadow:0 4px 14px rgba(79,107,237,.14);
-    transition:transform .18s var(--spring),box-shadow .2s,background .2s;
+    display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border:1px solid rgba(255,255,255,.5);
+    border-radius:999px;background:linear-gradient(135deg,#6C86F5,#4F6BED);color:#fff;text-decoration:none;
+    font:600 12px var(--mono);cursor:pointer;transition:transform .18s var(--spring),box-shadow .2s;
+    box-shadow:0 6px 18px rgba(79,107,237,.26),inset 0 1px 0 rgba(255,255,255,.45);
   }
-  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(79,107,237,.22)}
-  .btn:active{transform:scale(.9)}
-  .btn.light{background:#fff;color:var(--blue);border-color:#CFD9F5;box-shadow:none}
-  .btn.light:hover{background:var(--soft);border-color:var(--blue)}
-  .btn.large{padding:13px 24px;font-size:13px}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 11px 24px rgba(79,107,237,.34),inset 0 1px 0 rgba(255,255,255,.55)}
+  .btn:active{transform:scale(.94)}
+  .btn.ghost{background:rgba(255,255,255,.78);color:var(--blue);border:1px solid #D6DFF6;box-shadow:none;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+  .btn.ghost:hover{background:#fff;border-color:var(--blue)}
 
-  .hero{padding:72px 0 48px}
-  h1{font-size:46px;line-height:1.15;letter-spacing:-.035em;font-weight:650;margin:0 0 14px}
+  .hero{text-align:center;padding:66px 0 0}
+  .badge{display:inline-block;padding:5px 12px;border:1px solid #DFE7FA;border-radius:999px;background:rgba(234,240,255,.7);color:var(--blue);font:600 10px var(--mono)}
+  .badge::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--blue);margin-right:7px;vertical-align:1px;animation:pulseDot 1.6s ease-in-out infinite}
+  @keyframes pulseDot{50%{opacity:.35;transform:scale(.7)}}
+  h1{font-size:46px;line-height:1.16;letter-spacing:-.04em;font-weight:680;margin:20px 0 14px}
   h1 em{font-style:normal;color:var(--blue)}
-  .lead{font-size:16px;color:var(--mute);max-width:560px;margin:0}
-  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
-  .fade{opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
+  .lead{font-size:14px;color:var(--mute);max-width:560px;margin:0 auto}
+  .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 
-  section{padding:44px 0;border-top:1px solid var(--line)}
-  h2{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px;color:var(--mute)}
-  .sub{font-size:13px;color:var(--mute);margin:0 0 22px}
+  .live-section{padding:60px 0 0}
+  .kicker{text-align:center;font:600 10px var(--mono);letter-spacing:.14em;color:var(--blue);text-transform:uppercase}
+  .live-section h2{text-align:center;font-size:30px;letter-spacing:-.03em;font-weight:660;margin:10px 0 8px}
+  .live-section .sub{text-align:center;color:var(--mute);font-size:13px;margin:0 auto 30px;max-width:560px}
 
-  .surface{
-    background:rgba(255,255,255,.82);
-    border:1px solid #E9EEFA;border-radius:18px;
-    box-shadow:0 6px 22px rgba(79,107,237,.05);
-    backdrop-filter:blur(14px) saturate(140%);
-    -webkit-backdrop-filter:blur(14px) saturate(140%);
-  }
-
-  /* ---- the eight actions: flat, big, playful ---- */
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:34px}}
-  .act{
+  /* glass cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:860px){.cards{grid-template-columns:1fr}.wrap{padding:0 22px}.head-inner{padding:16px 22px}h1{font-size:34px}.nav a{display:none}}
+  .card{
     position:relative;overflow:hidden;
-    padding:18px 10px;border:1px solid #E4EBFA;border-radius:16px;
-    background:#fff;color:var(--text);
-    font:600 12px var(--mono);cursor:pointer;
-    transition:transform .2s var(--spring),border-color .2s,background .2s;
+    background:rgba(255,255,255,.72);
+    backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+    border:1px solid rgba(255,255,255,.92);
+    box-shadow:0 14px 40px rgba(60,90,170,.09),inset 0 1px 0 rgba(255,255,255,.95);
+    border-radius:18px;padding:20px;min-width:0;
   }
-  .act::before{
-    content:"";position:absolute;inset:0;border-radius:inherit;
-    background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(79,107,237,.18),transparent 62%);
-    opacity:0;pointer-events:none;transition:opacity .4s;
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:130px;pointer-events:none;
+    background:radial-gradient(420px 130px at 12% -40%,rgba(124,155,255,.16),transparent 70%);
   }
-  .act:active::before{opacity:1;transition:opacity 0s}
-  .act:hover{border-color:var(--blue);background:var(--soft);transform:translateY(-2px)}
-  .act:active{transform:scale(.9) rotate(-1deg)}
-  .act .icon{display:block;font-size:20px;color:var(--blue);margin-bottom:6px;line-height:1;transition:transform .3s var(--spring)}
-  .act:hover .icon{transform:translateY(-3px) rotate(-8deg)}
-  .act.pop{animation:pop .48s var(--spring)}
-  .act.pop .icon{animation:bounce .55s var(--spring)}
-  .act .txt{transition:color .2s}
-  .act.pop .txt{color:var(--blue)}
-  @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.13) rotate(2deg)}100%{transform:scale(1)}}
-  @keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) scale(1.3)}}
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;position:relative}
+  .card-head .title{display:flex;align-items:center;gap:9px;font:600 12px var(--mono)}
+  .card-head .idx{width:21px;height:21px;border-radius:6px;background:linear-gradient(135deg,#6C86F5,#4F6BED);color:#fff;display:grid;place-items:center;font-size:10px;box-shadow:0 3px 8px rgba(79,107,237,.26)}
+  .card-head .tag{font:600 9px var(--mono);color:var(--blue);border:1px solid #DFE7FA;background:rgba(234,240,255,.8);padding:3px 8px;border-radius:999px;letter-spacing:.05em}
+  .card-desc{font:11px var(--mono);color:var(--mute);margin:0 0 14px;position:relative}
 
-  /* ---- four steps with a travelling spark ---- */
-  .pipe{display:flex;align-items:center;position:relative;margin:26px 0 8px}
-  .node{flex:1;text-align:center;position:relative;z-index:1}
-  .node .dot{
-    width:34px;height:34px;margin:0 auto 8px;border-radius:50%;
-    border:1px solid #D9E2F7;background:#fff;color:var(--mute);
-    display:grid;place-items:center;font:600 12px var(--mono);
-    transition:all .32s var(--spring);
+  .pills{display:flex;flex-wrap:wrap;gap:7px;min-height:170px;align-content:flex-start;position:relative}
+  .pill{
+    position:relative;overflow:hidden;padding:9px 14px;border:1px solid rgba(220,229,247,.95);border-radius:999px;
+    background:rgba(255,255,255,.9);color:var(--text);font:600 11px var(--mono);cursor:pointer;
+    transition:transform .18s var(--spring),border-color .2s,background .2s,box-shadow .2s;
   }
-  .node .lbl{font:600 11px var(--mono);color:var(--mute);transition:color .25s}
-  .node::after{content:"";position:absolute;top:17px;left:calc(50% + 20px);right:calc(-50% + 20px);height:1px;background:#DDE5F7;z-index:-1}
-  .node:last-child::after{display:none}
-  .node.on .dot{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 7px rgba(79,107,237,.09);transform:scale(1.14)}
-  .node.on .lbl{color:var(--blue)}
-  .node.done .dot{background:var(--soft);border-color:var(--blue);color:var(--blue)}
-  .node.done .dot span{display:none}
-  .node.done .dot::before{content:"✓"}
-  .spark{
-    position:absolute;top:15px;left:12%;width:5px;height:5px;border-radius:50%;
-    background:var(--blue);box-shadow:0 0 10px var(--blue);opacity:0;z-index:2;pointer-events:none;
-  }
+  .pill::after{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(79,107,237,.18),transparent 60%);
+    opacity:0;pointer-events:none;transition:opacity .4s}
+  .pill:active::after{opacity:1;transition:opacity 0s}
+  .pill:hover{border-color:var(--blue);background:#fff;transform:translateY(-2px);box-shadow:0 6px 16px rgba(79,107,237,.14)}
+  .pill:active{transform:scale(.9)}
+  .pill.pop{animation:pop .42s var(--spring)}
+  @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.13)}100%{transform:scale(1)}}
 
-  .result{padding:18px 20px;margin-top:18px}
-  .status{font:12px var(--mono);color:var(--mute);margin-bottom:12px;min-height:18px}
+  .card-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed rgba(231,236,245,.95);position:relative}
+  .mini{padding:7px 11px;border:1px solid #DFE7FA;border-radius:8px;background:rgba(234,240,255,.8);color:var(--blue);
+    font:600 10px var(--mono);cursor:pointer;transition:transform .18s var(--spring)}
+  .mini:hover{transform:translateY(-1px)}
+  .hint{font:10px var(--mono);color:var(--mute);margin-left:auto}
+
+  .status{font:10px var(--mono);color:var(--mute);min-height:16px;margin-bottom:10px;position:relative}
   .status b{color:var(--blue)}
-  .status.tick{animation:tick .35s ease}
-  @keyframes tick{50%{transform:translateX(4px)}}
-  .xml{
-    background:#FBFCFF;border:1px solid #E9EEFA;border-radius:12px;
-    padding:14px;font:12px/1.7 var(--mono);white-space:pre-wrap;
-    overflow:auto;max-height:210px;color:#475569;transition:transform .2s;
-  }
-  .xml.stamp{animation:stamp .42s var(--spring)}
-  @keyframes stamp{0%{transform:scale(.985)}55%{transform:scale(1.015)}100%{transform:scale(1)}}
+  .xml{background:rgba(251,252,255,.9);border:1px solid rgba(231,236,245,.95);border-radius:10px;padding:12px 13px;
+    font:10px/1.65 var(--mono);color:#475569;white-space:pre-wrap;overflow:auto;height:170px;position:relative}
+  .xml.stamp{animation:stamp .4s var(--spring)}
+  @keyframes stamp{0%{transform:scale(.985)}55%{transform:scale(1.012)}100%{transform:scale(1)}}
   .xml b{color:var(--blue)}
   .xml .cm{color:#A9B6D0}
-  .cursor{display:inline-block;width:7px;height:13px;background:var(--blue);vertical-align:-2px;animation:blink .7s steps(1) infinite}
-  .logline{font:11px var(--mono);color:var(--mute);margin-top:14px;padding-top:12px;border-top:1px solid #EDF1FA}
-  .logline span{color:var(--blue);font-weight:600}
+  .cursor{display:inline-block;width:6px;height:11px;background:var(--blue);vertical-align:-2px;animation:blink .7s steps(1) infinite}
 
-  .list{display:grid;grid-template-columns:repeat(2,1fr);gap:0 28px}
-  @media(max-width:700px){.list{grid-template-columns:1fr}}
-  .item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
-  .item .fr{font:600 11px var(--mono);color:var(--blue);min-width:46px;padding-top:2px}
-  .item div b{display:block;font-size:13px;font-weight:600}
-  .item div small{color:var(--mute);font-size:12px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;position:relative}
+  .tile{background:rgba(255,255,255,.75);border:1px solid rgba(231,236,245,.95);border-radius:9px;padding:9px 8px;text-align:center;transition:transform .25s var(--spring),box-shadow .25s}
+  .tile.bump{transform:translateY(-4px) scale(1.04);box-shadow:0 8px 18px rgba(79,107,237,.16)}
+  .tile .v{font:600 14px var(--mono);color:var(--blue);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .k{font:9px var(--mono);color:var(--mute);margin-top:3px}
+  .disclaimer{text-align:center;font:10px var(--mono);color:#A9B6D0;margin:18px 0 0}
 
-  .download{padding:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .download b{font-size:15px}
-  .download p{margin:4px 0 0;font-size:12px;color:var(--mute)}
-  pre{background:#FBFCFF;border:1px solid #E9EEFA;border-radius:12px;padding:14px 16px;font:12px/1.7 var(--mono);color:var(--mute);overflow:auto;margin-top:16px}
-  footer{border-top:1px solid var(--line);padding:22px 0 40px;font:11px var(--mono);color:var(--mute)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid var(--line);padding:44px 0 20px;margin-top:56px}
+  .stat{text-align:center}
+  .stat .n{font:600 38px var(--mono);color:var(--blue);line-height:1.1}
+  .stat .l{font:11px var(--mono);color:var(--mute);margin-top:6px}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;font:11px var(--mono);color:var(--mute);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   footer a{color:var(--blue);text-decoration:none}
 
-  .toasts{position:fixed;top:18px;right:18px;z-index:50;display:flex;flex-direction:column;gap:8px}
+  /* --- surprise effects (transient, no layout cost) --- */
+  .toasts{position:fixed;top:76px;right:20px;z-index:60;display:flex;flex-direction:column;gap:8px}
   .toast{
-    background:#fff;border:1px solid #CFD9F5;color:var(--blue);
-    padding:10px 16px;border-radius:999px;font:12px var(--mono);
-    box-shadow:0 8px 22px rgba(79,107,237,.10);
-    animation:toastIn .3s var(--spring),toastOut .3s ease 2.3s forwards;
+    background:rgba(255,255,255,.9);border:1px solid rgba(207,217,245,.95);color:var(--blue);
+    backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+    padding:9px 15px;border-radius:999px;font:11px var(--mono);
+    box-shadow:0 8px 24px rgba(79,107,237,.14);
+    animation:toastIn .38s var(--spring),toastOut .35s ease 2.1s forwards;
   }
+  .fly{
+    position:fixed;z-index:80;pointer-events:none;
+    background:linear-gradient(135deg,#6C86F5,#4F6BED);color:#fff;border-radius:999px;
+    padding:5px 10px;font:700 10px var(--mono);
+    box-shadow:0 8px 20px rgba(79,107,237,.4);
+  }
+  .combo{
+    position:fixed;z-index:81;pointer-events:none;color:var(--blue);
+    background:rgba(255,255,255,.94);border:1px solid #CFD9F5;border-radius:999px;
+    padding:4px 10px;font:700 11px var(--mono);box-shadow:0 6px 18px rgba(79,107,237,.18);
+  }
+  .confetti{position:fixed;width:6px;height:6px;border-radius:2px;z-index:82;pointer-events:none;background:var(--blue)}
   @keyframes toastIn{from{opacity:0;transform:translateX(24px) scale(.9)}to{opacity:1;transform:none}}
   @keyframes toastOut{to{opacity:0;transform:translateX(24px)}}
   @keyframes blink{50%{opacity:0}}
   @keyframes rise{to{opacity:1;transform:none}}
+  .fade{opacity:0;transform:translateY(8px);animation:rise .5s ease forwards}
 </style>
 </head>
 <body>
 <div class="toasts" id="toasts"></div>
+<header>
+  <div class="head-inner">
+    <div class="logo"><span class="mark">✦</span><span>SOE<b>·</b>CW2</span></div>
+    <nav class="nav">
+      <a href="index.html">Overview</a>
+      <a href="index.html#install">Install</a>
+      <a href="https://github.com/Yi-Lu2469117/SOE-CW2">GitHub</a>
+      <a class="btn" href="dist/soe-cw2-extension.zip">Download ZIP ↓</a>
+    </nav>
+  </div>
+</header>
 <div class="wrap">
 
-  <header>
-    <div class="brand"><b>SOE</b>·CW2 <span>/ live demo</span></div>
-    <a class="btn light" href="dist/soe-cw2-extension.zip">↓ Download extension</a>
-  </header>
-
   <div class="hero">
-    <h1 class="fade" style="animation-delay:.05s">See a click become <em>an XML file.</em></h1>
-    <p class="lead fade" style="animation-delay:.12s">Pick one action below. Watch what happens, step by step, in plain English.</p>
-    <div class="cta fade" style="animation-delay:.18s">
-      <a class="btn large" href="#demo">▶ Try the demo</a>
-      <a class="btn light large" href="#download">Get the extension</a>
+    <span class="badge fade" style="animation-delay:.03s">100% local · zero cloud calls</span>
+    <h1 class="fade" style="animation-delay:.08s">See a click become <em>an XML file.</em></h1>
+    <p class="lead fade" style="animation-delay:.14s">A Chrome extension observes conversation operations on the chat page and forwards them to a local bridge. Every record is written as validated XML — nothing leaves your machine.</p>
+    <div class="cta fade" style="animation-delay:.2s">
+      <a class="btn" href="dist/soe-cw2-extension.zip">Download extension ↓</a>
+      <a class="btn ghost" href="#try">Try it live →</a>
     </div>
   </div>
 
-  <section id="demo">
-    <h2>1 · Pick an action</h2>
-    <p class="sub">Click a button — or press 1 to 8 on your keyboard. Try it.</p>
-    <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">
-      <button class="btn light" id="autoBtn">▶ Play all 6 steps</button>
-      <button class="btn light" id="resetBtn">↺ Start over</button>
-    </div>
+  <div class="live-section" id="try">
+    <div class="kicker">Try it live</div>
+    <h2>Hands-on demo</h2>
+    <p class="sub">Click a control on the left. The pipeline and the XML file update on the right — try keyboard shortcuts 1 to 8.</p>
 
-    <div class="grid" id="actions">
-      <button class="act" data-op="new"><span class="icon">＋</span><span class="txt">New chat</span></button>
-      <button class="act" data-op="send"><span class="icon">↗</span><span class="txt">Send message</span></button>
-      <button class="act" data-op="regenerate"><span class="icon">⟳</span><span class="txt">Regenerate</span></button>
-      <button class="act" data-op="edit"><span class="icon">✎</span><span class="txt">Edit</span></button>
-      <button class="act" data-op="search"><span class="icon">⌕</span><span class="txt">Search</span></button>
-      <button class="act" data-op="pin"><span class="icon">⌖</span><span class="txt">Pin</span></button>
-      <button class="act" data-op="share"><span class="icon">⇪</span><span class="txt">Share</span></button>
-      <button class="act" data-op="export"><span class="icon">↓</span><span class="txt">Export</span></button>
-    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-head"><div class="title"><span class="idx">1</span>Page operation</div><span class="tag">8 ACTIONS</span></div>
+        <p class="card-desc">Pick any control. Watch it travel to the file.</p>
+        <div class="pills" id="actions">
+          <button class="pill" data-op="new">New chat</button>
+          <button class="pill" data-op="send">Send message</button>
+          <button class="pill" data-op="regenerate">Regenerate</button>
+          <button class="pill" data-op="edit">Edit</button>
+          <button class="pill" data-op="search">Search</button>
+          <button class="pill" data-op="pin">Pin</button>
+          <button class="pill" data-op="share">Share</button>
+          <button class="pill" data-op="export">Export</button>
+        </div>
+        <div class="card-foot">
+          <button class="mini" id="resetBtn">↺ Reset</button>
+          <span class="hint" id="hint">click a pill to begin →</span>
+        </div>
+      </div>
 
-    <h2 style="margin-top:36px">2 · Watch the four steps</h2>
-    <div class="pipe" id="pipe">
-      <div class="spark" id="spark"></div>
-      <div class="node"><div class="dot"><span>1</span></div><div class="lbl">Click</div></div>
-      <div class="node"><div class="dot"><span>2</span></div><div class="lbl">Find its FR</div></div>
-      <div class="node"><div class="dot"><span>3</span></div><div class="lbl">Send locally</div></div>
-      <div class="node"><div class="dot"><span>4</span></div><div class="lbl">Save XML</div></div>
+      <div class="card" id="outCard">
+        <div class="card-head"><div class="title"><span class="idx">2</span>XML result</div><span class="tag" id="liveTag">LOCAL WRITE</span></div>
+        <p class="card-desc">The captured operation, its FR tag, the bridge call and the persisted file.</p>
+        <div class="status" id="status">Waiting for an operation…</div>
+        <div class="xml" id="xml">// the XML file will appear here</div>
+        <div class="tiles">
+          <div class="tile" id="tileFrBox"><div class="v" id="tileFr">—</div><div class="k">FR TAG</div></div>
+          <div class="tile" id="tileStageBox"><div class="v" id="tileStage">—</div><div class="k">STAGE</div></div>
+          <div class="tile" id="tileTxBox"><div class="v" id="tileTx">0</div><div class="k">TX</div></div>
+          <div class="tile" id="tilePathBox"><div class="v" id="tilePath">—</div><div class="k">FILE</div></div>
+        </div>
+      </div>
     </div>
+    <p class="disclaimer">Runs locally in the browser for illustration. The shipped extension calls the real Python library through a local bridge.</p>
+  </div>
 
-    <h2 style="margin-top:36px">3 · See the file</h2>
-    <div class="surface result">
-      <div class="status" id="status">Nothing saved yet — click a button above.</div>
-      <div class="xml" id="xml">// the XML file will appear here</div>
-      <div class="logline" id="logline">Last action: <span>none</span></div>
-    </div>
-  </section>
+  <div class="stats">
+    <div class="stat"><div class="n">0</div><div class="l">cloud calls</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">bytes uploaded</div></div>
+    <div class="stat"><div class="n">∞</div><div class="l">local operations</div></div>
+  </div>
 
-  <section id="coverage">
-    <h2>What the extension covers</h2>
-    <p class="sub">Every chat-page action maps to one requirement in the report.</p>
-    <div class="list">
-      <div class="item"><div class="fr">FR01–02</div><div><b>Chats</b><small>Create, rename, delete, pin</small></div></div>
-      <div class="item"><div class="fr">FR04–05</div><div><b>Messages</b><small>Append and search</small></div></div>
-      <div class="item"><div class="fr">FR06–07</div><div><b>Versions</b><small>Edit, regenerate, stop, resume</small></div></div>
-      <div class="item"><div class="fr">FR08–09</div><div><b>Feedback</b><small>Like, dislike, share</small></div></div>
-      <div class="item"><div class="fr">FR10–11</div><div><b>Settings</b><small>Attachments, thinking, web search</small></div></div>
-      <div class="item"><div class="fr">FR12</div><div><b>Export</b><small>One atomic file, no overwrites</small></div></div>
-    </div>
-  </section>
-
-  <section id="download">
-    <h2>Use it on the real DeepSeek page</h2>
-    <p class="sub">Three small steps. No account, no cloud, no setup wizard.</p>
-    <div class="surface download">
-      <div><b>SOE-CW2 extension · v0.1</b><p>MV3 · side panel · local bridge</p></div>
-      <a class="btn" href="dist/soe-cw2-extension.zip">↓ Download extension</a>
-    </div>
-    <pre>unzip soe-cw2-extension.zip
-Chrome → chrome://extensions → Developer mode → Load unpacked
-pip install -e . &amp;&amp; python bridge/server.py</pre>
-  </section>
-
-  <footer>SOE206TC Assessment 002 · AI assistance disclosed in the report · <a href="https://github.com/Yi-Lu2469117/SOE-CW2">SOURCE ↗</a></footer>
+  <footer>
+    <span>SOE206TC Assessment 002 · AI assistance disclosed in the report</span>
+    <span><a href="index.html">Overview →</a> &nbsp;·&nbsp; <a href="https://github.com/Yi-Lu2469117/SOE-CW2">Source ↗</a></span>
+  </footer>
 </div>
 
 <script>
@@ -246,14 +242,16 @@ pip install -e . &amp;&amp; python bridge/server.py</pre>
     share:{fr:'FR09',method:'create_share',note:'a local snapshot was copied'},
     export:{fr:'FR12',method:'export_collection',note:'one XML file was published atomically'}
   };
-  const GUIDED=['new','send','regenerate','search','share','export'];
+  const PRAISE=[
+    'nice — committed cleanly','that one landed','XML looks good','another node in the tree',
+    'saved, no cloud involved','bridge says: done','tidy little commit','file written ✓'
+  ];
   const $=s=>document.querySelector(s);
-  const buttons=[...document.querySelectorAll('.act')];
-  const nodes=[...document.querySelectorAll('.node')];
-  const state={count:0,messages:[],busy:false};
+  const pills=[...document.querySelectorAll('.pill')];
+  const tiles=[...document.querySelectorAll('.tile')];
+  const state={count:0,messages:[],busy:false,combo:0,comboTimer:null};
 
-  function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),2700)}
-  function say(t){const s=$('#status');s.innerHTML=t;s.classList.remove('tick');void s.offsetWidth;s.classList.add('tick')}
+  function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),2500)}
   function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
   function hi(s){return esc(s).replace(/(&lt;\/?)([\w-]+)/g,'$1<b>$2</b>').replace(/(&lt;!--.*?--&gt;)/g,'<span class="cm">$1</span>')}
   function hashPath(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;const a=h.toString(16).padStart(4,'0');return 'store/'+a.slice(0,2)+'/'+a.slice(2,4)+'/'+id+'.xml'}
@@ -263,71 +261,127 @@ pip install -e . &amp;&amp; python bridge/server.py</pre>
       state.messages.map((m,i)=>'    <message id="m'+(i+1)+'" role="'+m.role+'">'+m.text+'</message>').join('\n')+
       (state.messages.length?'\n':'')+'  </messages>\n</conversation>\n<!-- '+hashPath(id)+' -->';
   }
+  function roll(el,to){
+    const from=parseInt(el.textContent)||0;if(from===to)return;
+    const start=performance.now();
+    const step=n=>{const p=Math.min(1,(n-start)/440);const eased=1-Math.pow(1-p,3);
+      el.textContent=Math.round(from+(to-from)*eased);if(p<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }
+  function bump(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),420)}
+  function flyTag(pill,fr){
+    const a=pill.getBoundingClientRect(),t=$('#tileFrBox').getBoundingClientRect();
+    const e=document.createElement('div');e.className='fly';e.textContent=fr;
+    e.style.left=a.left+'px';e.style.top=a.top+'px';document.body.appendChild(e);
+    const dx=t.left+t.width/2-(a.left+a.width/2),dy=t.top+t.height/2-(a.top+a.height/2);
+    e.animate([
+      {transform:'translate(0,0) scale(.6)',opacity:0},
+      {transform:`translate(${dx*.34}px,${dy*.34-52}px) scale(1.18)`,opacity:1,offset:.34},
+      {transform:`translate(${dx}px,${dy}px) scale(.9)`,opacity:1,offset:.78},
+      {transform:`translate(${dx}px,${dy}px) scale(.6)`,opacity:0}
+    ],{duration:780,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>e.remove();
+  }
+  function comboBadge(pill){
+    state.combo++;clearTimeout(state.comboTimer);state.comboTimer=setTimeout(()=>state.combo=0,1500);
+    if(state.combo<2)return;
+    const r=pill.getBoundingClientRect();
+    const e=document.createElement('div');e.className='combo';e.textContent='COMBO ×'+state.combo;
+    e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top-8)+'px';document.body.appendChild(e);
+    e.animate([
+      {transform:'translate(-50%,0) scale(.6)',opacity:0},
+      {transform:'translate(-50%,-14px) scale(1)',opacity:1,offset:.3},
+      {transform:'translate(-50%,-36px) scale(.9)',opacity:0}
+    ],{duration:900,easing:'cubic-bezier(.2,1.4,.4,1)'}).onfinish=()=>e.remove();
+  }
+  function confetti(){
+    const r=$('#outCard').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    for(let i=0;i<24;i++){
+      const p=document.createElement('div');p.className='confetti';
+      p.style.left=cx+'px';p.style.top=cy+'px';
+      if(i%4===0)p.style.background='#7C9BFF';
+      if(i%6===0)p.style.borderRadius='50%';
+      document.body.appendChild(p);
+      const a=Math.random()*Math.PI*2,d=70+Math.random()*170;
+      p.animate([
+        {transform:'translate(0,0) rotate(0deg)',opacity:1},
+        {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+60}px) rotate(${Math.random()*540}deg)`,opacity:0}
+      ],{duration:780+Math.random()*420,easing:'cubic-bezier(.1,.6,.3,1)'}).onfinish=()=>p.remove();
+    }
+  }
   function typeXML(text,cb){
     const el=$('#xml');let i=0;
     const step=()=>{i+=Math.max(3,Math.ceil(text.length/36));
       el.innerHTML=hi(text.slice(0,i))+(i<text.length?'<span class="cursor"></span>':'');
-      if(i<text.length)setTimeout(step,14);else{el.classList.remove('stamp');void el.offsetWidth;el.classList.add('stamp');cb&&cb()}};
-    setTimeout(step,160);
+      if(i<text.length)setTimeout(step,12);else{el.classList.remove('stamp');void el.offsetWidth;el.classList.add('stamp');cb&&cb()}};
+    setTimeout(step,110);
   }
-  function animatePipe(cb){
-    nodes.forEach(n=>n.classList.remove('on','done'));
-    const spark=$('#spark');const pipe=$('#pipe').getBoundingClientRect();
-    const labels=['Captured your click.','Matched to '+state.lastFR+'.','Sent to the local bridge.','Writing the XML file…'];
-    let i=0;
-    const tick=()=>{
-      nodes.forEach((n,j)=>{n.classList.toggle('on',j===i);n.classList.toggle('done',j<i)});
-      say(labels[i]);
-      const x=pipe.width*(i+.5)/4;
-      spark.style.opacity='1';
-      spark.animate([{left:x+'px',opacity:0,transform:'scale(.4)'},{left:x+'px',opacity:1,transform:'scale(1.7)'},{left:x+'px',opacity:0,transform:'scale(.4)'}],{duration:260});
-      i++;
-      if(i<nodes.length)setTimeout(tick,260);
-      else setTimeout(()=>{nodes.forEach(n=>n.classList.add('done'));spark.style.opacity='0';cb&&cb()},260);
-    };tick();
-  }
-  function run(key,btn,ev){
+  function run(key,pill,ev){
     if(state.busy)return;const op=OPS[key];if(!op)return;
-    state.busy=true;state.count++;state.lastFR=op.fr;
-    if(btn){
-      btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop');
-      const r=btn.getBoundingClientRect();
-      btn.style.setProperty('--x',((ev?ev.clientX:r.left+r.width/2)-r.left)+'px');
-      btn.style.setProperty('--y',((ev?ev.clientY:r.top+r.height/2)-r.top)+'px');
-      const txt=btn.querySelector('.txt'),original=txt.textContent;
-      txt.textContent=op.fr+' ✓';
-      setTimeout(()=>{txt.textContent=original},1000);
+    state.busy=true;state.count++;
+    if(pill){
+      pill.classList.remove('pop');void pill.offsetWidth;pill.classList.add('pop');
+      const r=pill.getBoundingClientRect();
+      pill.style.setProperty('--x',((ev?ev.clientX:r.left+r.width/2)-r.left)+'px');
+      pill.style.setProperty('--y',((ev?ev.clientY:r.top+r.height/2)-r.top)+'px');
+      const original=pill.textContent;
+      pill.textContent=op.fr+' ✓';
+      setTimeout(()=>{pill.textContent=original},880);
+      flyTag(pill,op.fr);comboBadge(pill);
     }
     if(key==='new')state.messages=[];
     if(key==='send'){state.messages.push({role:'user',text:'How are conversations saved?'});state.messages.push({role:'assistant',text:'As schema-validated XML files.'})}
-    $('#logline').innerHTML='Last action: <span>'+op.method+' · '+op.fr+'</span>';
-    animatePipe(()=>typeXML(xmlText(op),()=>{
-      say('Saved. '+op.note);
-      state.busy=false;
-      if(state.count===6)toast('✓ all six steps complete — nice run');
-    }));
+    roll($('#tileTx'),state.count);
+    const id='demo-'+String(state.count).padStart(3,'0');
+    $('#tilePath').textContent=id.slice(-7)+'.xml';
+    $('#liveTag').textContent='WRITING…';
+    const stages=['Capturing','FR tag','Bridge','XML write'];
+    let i=0;
+    const tick=()=>{
+      $('#tileStage').textContent=stages[i];
+      $('#status').textContent=['Captured your click.','Matched to '+op.fr+'.','Sent to the local bridge.','Writing the XML file…'][i];
+      bump(tiles[i]);
+      i++;
+      if(i<stages.length)setTimeout(tick,210);
+      else setTimeout(()=>typeXML(xmlText(op),()=>{
+        $('#tileFr').textContent=op.fr;
+        $('#tileStage').textContent='Done';
+        $('#liveTag').textContent='COMMITTED';
+        $('#status').innerHTML='Saved. <b>'+op.note+'</b>';
+        bump($('#tileFrBox'));bump($('#tilePathBox'));
+        toast(PRAISE[(state.count-1)%PRAISE.length]);
+        if(state.count===8)confetti();
+        state.busy=false;
+      }),210);
+    };tick();
   }
-  buttons.forEach(el=>el.addEventListener('click',ev=>run(el.dataset.op,el,ev)));
+  pills.forEach(el=>el.addEventListener('click',ev=>run(el.dataset.op,el,ev)));
+  pills.forEach(p=>{
+    p.addEventListener('mousemove',e=>{
+      if(state.busy)return;
+      const r=p.getBoundingClientRect();
+      p.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.14}px,${(e.clientY-r.top-r.height/2)*.14}px)`;
+    });
+    p.addEventListener('mouseleave',()=>{p.style.transform=''});
+  });
+  document.querySelectorAll('.card').forEach(c=>{
+    c.addEventListener('mousemove',e=>{
+      const r=c.getBoundingClientRect();
+      const x=((e.clientY-r.top)/r.height-.5)*-2.5,y=((e.clientX-r.left)/r.width-.5)*2.5;
+      c.style.transform=`perspective(1000px) rotateX(${x}deg) rotateY(${y}deg)`;
+    });
+    c.addEventListener('mouseleave',()=>{c.style.transform=''});
+  });
   addEventListener('keydown',e=>{
     if(e.target.tagName==='INPUT')return;
     const n=parseInt(e.key,10);
-    if(n>=1&&n<=buttons.length){const b=buttons[n-1];run(b.dataset.op,b)}
+    if(n>=1&&n<=pills.length){const p=pills[n-1];run(p.dataset.op,p)}
   });
   $('#resetBtn').addEventListener('click',()=>{
-    state.count=0;state.messages=[];state.busy=false;
-    nodes.forEach(n=>n.classList.remove('on','done'));
+    state.count=0;state.messages=[];state.busy=false;state.combo=0;
     $('#xml').textContent='// the XML file will appear here';
-    $('#xml').classList.remove('stamp');
-    $('#status').textContent='Nothing saved yet — click a button above.';
-    $('#logline').innerHTML='Last action: <span>none</span>';
-  });
-  $('#autoBtn').addEventListener('click',async()=>{
-    if(state.busy)return;
-    $('#resetBtn').click();
-    for(const key of GUIDED){
-      run(key,document.querySelector('[data-op="'+key+'"]'));
-      await new Promise(r=>setTimeout(r,1500));
-    }
+    $('#status').textContent='Waiting for an operation…';
+    $('#tileFr').textContent='—';$('#tileStage').textContent='—';$('#tileTx').textContent='0';$('#tilePath').textContent='—';
+    $('#liveTag').textContent='LOCAL WRITE';$('#hint').textContent='click a pill to begin →';
   });
 </script>
 </body>

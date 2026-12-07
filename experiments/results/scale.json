@@ -1,0 +1,34 @@
+{
+  "target_bytes": 1048576,
+  "mode": "direct",
+  "query": "transaction",
+  "build": {
+    "mode": "direct",
+    "target_bytes": 1048576,
+    "written_bytes": 1051374,
+    "conversations": 314,
+    "seconds": 1.085,
+    "store": "/Users/wangzihan/xjtlu/Year01/Semester01/TA/Luyi/SOE-CW2/experiments/data/scale"
+  },
+  "store_bytes": 1051374,
+  "list_first_page_seconds": 0.232,
+  "list_first_page_items": 50,
+  "scan_search_seconds": 0.268,
+  "scan_hits": 50,
+  "index_rebuild_seconds": 6.912,
+  "index_metrics": {
+    "document_count": 2198,
+    "posting_count": 317171,
+    "bytes_written": 32786044,
+    "sort_buffer_peak_bytes": 16777204,
+    "initial_run_count": 11,
+    "max_merge_inputs": 11
+  },
+  "indexed_search_seconds": 0.38,
+  "indexed_hits": 50,
+  "index_strategy_used": "indexed",
+  "index_fallback_reason": null,
+  "status": true,
+  "max_rss_bytes": 53084160,
+  "passed": true
+}

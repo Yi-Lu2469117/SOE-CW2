@@ -1,0 +1,15 @@
+{
+  "processes": 4,
+  "ops_per_process": 20,
+  "seconds": 3.554,
+  "conversations_created": 80,
+  "conversations_appended": 80,
+  "conversations_visible": 81,
+  "records_validated": 81,
+  "count_matches": true,
+  "shared_endpoint_wins": 1,
+  "shared_endpoint_conflicts": 3,
+  "errors": [],
+  "error_count": 0,
+  "passed": true
+}

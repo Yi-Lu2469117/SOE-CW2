@@ -1,0 +1,1 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="preferences"><xs:complexType><xs:sequence><xs:element name="allow_model_improvement" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType></xs:element></xs:schema>

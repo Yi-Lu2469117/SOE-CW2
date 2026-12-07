@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "SOE-CW2 Conversation Context Bridge",
+  "version": "1.0.0",
+  "description": "Captures DeepSeek chat-page operations and applies them through the SOE-CW2 XML conversation library.",
+  "permissions": ["storage", "sidePanel", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://chat.deepseek.com/*",
+    "http://127.0.0.1:8787/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "SOE-CW2 Conversation Bridge" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://chat.deepseek.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

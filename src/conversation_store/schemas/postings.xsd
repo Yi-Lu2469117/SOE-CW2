@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+ <xs:simpleType name="gram"><xs:restriction base="xs:string"><xs:length value="3"/></xs:restriction></xs:simpleType>
+ <xs:simpleType name="identifier"><xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="1024"/></xs:restriction></xs:simpleType>
+ <xs:simpleType name="kind"><xs:restriction base="xs:string"><xs:enumeration value="title"/><xs:enumeration value="message"/></xs:restriction></xs:simpleType>
+ <xs:element name="postings"><xs:complexType><xs:sequence>
+  <xs:element name="posting" minOccurs="0" maxOccurs="unbounded"><xs:complexType>
+   <xs:attribute name="gram" type="gram" use="required"/>
+   <xs:attribute name="conversation_id" type="identifier" use="required"/>
+   <xs:attribute name="document_type" type="kind" use="required"/>
+   <xs:attribute name="message_id" type="identifier"/>
+  </xs:complexType></xs:element>
+ </xs:sequence>
+ <xs:attribute name="format_version" type="xs:string" fixed="1" use="required"/>
+ <xs:attribute name="shard" use="required"><xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="[0-9a-f]{2}"/></xs:restriction></xs:simpleType></xs:attribute>
+ </xs:complexType></xs:element>
+</xs:schema>

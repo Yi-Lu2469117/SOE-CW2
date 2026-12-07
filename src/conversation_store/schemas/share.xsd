@@ -1,0 +1,18 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<xs:simpleType name="shareId"><xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="1024"/></xs:restriction></xs:simpleType>
+<xs:simpleType name="shareInteger"><xs:restriction base="xs:nonNegativeInteger"><xs:maxInclusive value="9223372036854775807"/></xs:restriction></xs:simpleType>
+<xs:simpleType name="shareRole"><xs:restriction base="xs:string"><xs:enumeration value="user"/><xs:enumeration value="assistant"/></xs:restriction></xs:simpleType>
+<xs:simpleType name="shareState"><xs:restriction base="xs:string"><xs:enumeration value="stopped"/><xs:enumeration value="completed"/></xs:restriction></xs:simpleType>
+<xs:element name="share"><xs:complexType><xs:sequence>
+<xs:element name="snapshot" minOccurs="0"><xs:complexType><xs:sequence>
+<xs:element name="title" type="xs:string"/>
+<xs:element name="turn" maxOccurs="unbounded"><xs:complexType><xs:sequence>
+<xs:element name="message" minOccurs="2" maxOccurs="2"><xs:complexType><xs:sequence>
+<xs:element name="content" type="xs:string"/>
+<xs:element name="attachment" minOccurs="0" maxOccurs="unbounded"><xs:complexType><xs:sequence>
+<xs:element name="filename" type="xs:string"/><xs:element name="media_type" type="xs:string" minOccurs="0"/><xs:element name="size_bytes" type="shareInteger" minOccurs="0"/>
+</xs:sequence></xs:complexType></xs:element>
+</xs:sequence><xs:attribute name="source_id" type="shareId" use="required"/><xs:attribute name="role" type="shareRole" use="required"/><xs:attribute name="state" type="shareState"/></xs:complexType></xs:element>
+</xs:sequence><xs:attribute name="number" type="shareInteger" use="required"/></xs:complexType></xs:element>
+</xs:sequence></xs:complexType></xs:element>
+</xs:sequence><xs:attribute name="id" type="shareId" use="required"/><xs:attribute name="conversation_id" type="shareId" use="required"/><xs:attribute name="created_at" type="xs:dateTime" use="required"/><xs:attribute name="revoked_at" type="xs:dateTime"/></xs:complexType></xs:element></xs:schema>

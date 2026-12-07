@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SOE-CW2 conversation bridge</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <div class="dot" id="status-dot"></div>
+    <div>
+      <h1>Conversation context bridge</h1>
+      <p id="status-text">Checking local bridge...</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>Live page operations</h2>
+    <p class="hint">Click controls on chat.deepseek.com. Each action is mapped to a functional requirement.</p>
+    <div id="events" class="events"><p class="empty">No operation captured yet.</p></div>
+    <button id="clear-events" class="ghost">Clear captured events</button>
+  </section>
+
+  <section>
+    <h2>Prototype actions</h2>
+    <div class="actions">
+      <button id="demo">Run end-to-end demo</button>
+      <button id="search">Search conversations</button>
+      <button id="list">List conversations</button>
+      <button id="export" class="ghost">Download XML export</button>
+    </div>
+    <label class="field">Search query
+      <input id="query" type="text" value="conversation" spellcheck="false">
+    </label>
+  </section>
+
+  <section>
+    <h2>Call log</h2>
+    <pre id="log">Ready.</pre>
+  </section>
+
+  <footer>
+    <a href="https://github.com/Yi-Lu2469117/SOE-CW2" target="_blank" rel="noreferrer">Source and documentation</a>
+  </footer>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

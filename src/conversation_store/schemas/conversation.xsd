@@ -1,0 +1,46 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+ <xs:simpleType name="boundedInteger"><xs:restriction base="xs:nonNegativeInteger"><xs:maxInclusive value="9223372036854775807"/></xs:restriction></xs:simpleType>
+ <xs:simpleType name="identifier"><xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="1024"/></xs:restriction></xs:simpleType>
+ <xs:simpleType name="role"><xs:restriction base="xs:string"><xs:enumeration value="user"/><xs:enumeration value="assistant"/></xs:restriction></xs:simpleType>
+ <xs:simpleType name="state"><xs:restriction base="xs:string"><xs:enumeration value="generating"/><xs:enumeration value="stopped"/><xs:enumeration value="completed"/></xs:restriction></xs:simpleType>
+
+ <xs:simpleType name="decimalText"><xs:restriction base="xs:string"><xs:pattern value="[0-9]+(\.[0-9]+)?"/></xs:restriction></xs:simpleType>
+ <xs:simpleType name="rating"><xs:restriction base="xs:string"><xs:enumeration value="like"/><xs:enumeration value="dislike"/></xs:restriction></xs:simpleType>
+ <xs:complexType name="attachment"><xs:sequence><xs:element name="filename" type="xs:string"/><xs:element name="media_type" type="xs:string" minOccurs="0"/><xs:element name="size_bytes" type="boundedInteger" minOccurs="0"/><xs:element name="external_ref" type="xs:string" minOccurs="0"/><xs:element name="created_at" type="xs:dateTime"/></xs:sequence><xs:attribute name="id" type="identifier" use="required"/></xs:complexType>
+ <xs:complexType name="metadata"><xs:sequence>
+ <xs:element name="mode" minOccurs="0"><xs:complexType><xs:attribute name="deep_thinking" type="xs:boolean"/><xs:attribute name="web_search" type="xs:boolean"/></xs:complexType></xs:element>
+ <xs:element name="reasoning_text" type="xs:string" minOccurs="0"/>
+ <xs:element name="search_references" minOccurs="0"><xs:complexType><xs:sequence><xs:element name="reference" minOccurs="0" maxOccurs="unbounded"><xs:complexType><xs:sequence><xs:element name="title" type="xs:string" minOccurs="0"/><xs:element name="url" type="xs:string" minOccurs="0"/><xs:element name="snippet" type="xs:string" minOccurs="0"/></xs:sequence><xs:attribute name="id" type="identifier" use="required"/></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>
+ <xs:element name="usage" minOccurs="0"><xs:complexType><xs:sequence><xs:element name="cached_input_tokens" type="boundedInteger" minOccurs="0"/><xs:element name="uncached_input_tokens" type="boundedInteger" minOccurs="0"/><xs:element name="output_tokens" type="boundedInteger" minOccurs="0"/><xs:element name="estimated_cost" type="decimalText" minOccurs="0"/><xs:element name="currency" type="xs:string" minOccurs="0"/><xs:element name="context_usage_percent" type="decimalText" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
+ </xs:sequence></xs:complexType>
+ <xs:element name="conversation">
+  <xs:complexType><xs:sequence>
+   <xs:element name="title" type="xs:string"/>
+   <xs:element name="attachments" minOccurs="0"><xs:complexType><xs:sequence><xs:element name="attachment" type="attachment" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+   <xs:element name="messages"><xs:complexType><xs:sequence>
+    <xs:element name="message" minOccurs="0" maxOccurs="unbounded"><xs:complexType><xs:sequence><xs:element name="content" type="xs:string"/>
+ <xs:element name="attachment_refs" minOccurs="0"><xs:complexType><xs:sequence><xs:element name="attachment_ref" minOccurs="0" maxOccurs="unbounded"><xs:complexType><xs:attribute name="id" type="identifier" use="required"/></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>
+ <xs:element name="feedback" minOccurs="0"><xs:complexType><xs:sequence><xs:element name="reason" type="xs:string" minOccurs="0"/><xs:element name="updated_at" type="xs:dateTime"/></xs:sequence><xs:attribute name="rating" type="rating" use="required"/></xs:complexType></xs:element>
+ <xs:element name="metadata" type="metadata" minOccurs="0"/>
+ </xs:sequence><xs:attribute name="response_revision" type="boundedInteger"/>
+     <xs:attribute name="id" type="identifier" use="required"/><xs:attribute name="parent_id" type="identifier"/>
+     <xs:attribute name="role" type="role" use="required"/><xs:attribute name="state" type="state"/>
+     <xs:attribute name="created_at" type="xs:dateTime" use="required"/>
+    </xs:complexType></xs:element>
+   </xs:sequence></xs:complexType></xs:element>
+   <xs:element name="selections"><xs:complexType><xs:sequence>
+    <xs:element name="selection" minOccurs="0" maxOccurs="unbounded"><xs:complexType>
+     <xs:attribute name="parent_id" type="identifier"/><xs:attribute name="child_id" type="identifier" use="required"/>
+    </xs:complexType></xs:element>
+   </xs:sequence></xs:complexType></xs:element>
+  </xs:sequence>
+  <xs:attribute name="id" type="identifier" use="required"/><xs:attribute name="pinned" type="xs:boolean" use="required"/>
+  <xs:attribute name="created_at" type="xs:dateTime" use="required"/><xs:attribute name="updated_at" type="xs:dateTime" use="required"/>
+  </xs:complexType>
+  <xs:key name="attachmentIds"><xs:selector xpath="attachments/attachment"/><xs:field xpath="@id"/></xs:key>
+  <xs:keyref name="attachmentRefs" refer="attachmentIds"><xs:selector xpath="messages/message/attachment_refs/attachment_ref"/><xs:field xpath="@id"/></xs:keyref>
+  <xs:key name="messageIds"><xs:selector xpath="messages/message"/><xs:field xpath="@id"/></xs:key>
+  <xs:keyref name="parents" refer="messageIds"><xs:selector xpath="messages/message"/><xs:field xpath="@parent_id"/></xs:keyref>
+  <xs:keyref name="selectedChildren" refer="messageIds"><xs:selector xpath="selections/selection"/><xs:field xpath="@child_id"/></xs:keyref>
+ </xs:element>
+</xs:schema>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOE-CW2 Conversation Context Bridge</title>
+  <style>
+    :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#1d4ed8; --bg:#ffffff; --soft:#f9fafb; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+    .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
+    header { border-bottom:1px solid var(--line); padding:18px 0; display:flex; justify-content:space-between; align-items:center; }
+    .brand { font-weight:700; letter-spacing:-.02em; }
+    nav a { color:var(--muted); text-decoration:none; margin-left:20px; font-size:14px; }
+    nav a:hover { color:var(--accent); }
+    .hero { padding:72px 0 56px; }
+    .eyebrow { color:var(--accent); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:12px; }
+    h1 { font-size:44px; line-height:1.15; letter-spacing:-.03em; margin:14px 0 18px; max-width:720px; }
+    .lead { font-size:19px; color:var(--muted); max-width:680px; }
+    .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:30px; }
+    .btn { display:inline-block; padding:13px 20px; border-radius:10px; background:var(--ink); color:#fff; text-decoration:none; font-weight:600; }
+    .btn.secondary { background:var(--soft); color:var(--ink); border:1px solid var(--line); }
+    section { padding:56px 0; border-top:1px solid var(--line); }
+    h2 { font-size:26px; letter-spacing:-.02em; margin:0 0 8px; }
+    h3 { font-size:17px; margin:24px 0 6px; }
+    p { margin:0 0 12px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:28px; }
+    .card { border:1px solid var(--line); border-radius:14px; padding:20px; }
+    .card h3 { margin-top:0; }
+    .card p { color:var(--muted); font-size:14px; }
+    .steps { counter-reset:step; list-style:none; padding:0; margin-top:24px; }
+    .steps li { position:relative; padding:12px 0 12px 46px; border-bottom:1px solid var(--line); }
+    .steps li::before { counter-increment:step; content:counter(step); position:absolute; left:0; top:12px; width:30px; height:30px; border-radius:50%; background:var(--soft); border:1px solid var(--line); display:grid; place-items:center; font-size:13px; font-weight:600; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+    pre { background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:16px; overflow:auto; }
+    table { width:100%; border-collapse:collapse; margin-top:20px; font-size:14px; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; }
+    .note { background:var(--soft); border-left:3px solid var(--accent); padding:14px 18px; border-radius:0 10px 10px 0; margin-top:20px; }
+    footer { border-top:1px solid var(--line); padding:28px 0 60px; color:var(--muted); font-size:13px; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">SOE-CW2 / Conversation Context Bridge</div>
+      <nav>
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/Yi-Lu2469117/SOE-CW2" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div class="eyebrow">Individual coursework prototype</div>
+      <h1>Connect a real chat page to an XML-backed conversation library.</h1>
+      <p class="lead">This Chrome extension observes conversation operations performed on chat.deepseek.com and forwards them to a local bridge, which applies the same operations through the SOE-CW2 Python library and persists every record as validated XML.</p>
+      <div class="cta">
+        <a class="btn" href="https://raw.githubusercontent.com/Yi-Lu2469117/SOE-CW2/main/dist/soe-cw2-extension.zip">Download extension (.zip)</a>
+        <a class="btn secondary" href="https://github.com/Yi-Lu2469117/SOE-CW2">Read the source</a>
+      </div>
+    </div>
+
+    <section id="overview">
+      <h2>What the prototype demonstrates</h2>
+      <p>The assignment requires a software library, not a web front end. The extension is a thin observation and demonstration layer: the library remains the authoritative implementation, and all persistent state is written through its public interface.</p>
+      <div class="grid">
+        <div class="card"><h3>Real page operations</h3><p>A content script recognises new chat, rename, pin, delete, edit, regenerate, stop, share, feedback, search, upload and export controls, then tags each action with its functional requirement.</p></div>
+        <div class="card"><h3>Real library calls</h3><p>The side panel calls a local HTTP bridge that exposes a whitelist of ConversationLibrary methods. Nothing is simulated in JavaScript.</p></div>
+        <div class="card"><h3>XML persistence</h3><p>Conversations are stored as hashed, schema-validated XML files. A download button exports the complete collection as a single XML document.</p></div>
+        <div class="card"><h3>Concurrency evidence</h3><p>Separate experiment scripts exercise multi-process access and large XML datasets up to the 10 GB test ceiling defined by the assignment.</p></div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>How the pieces fit together</h2>
+      <pre>chat.deepseek.com  --click-->  content.js  --FR tag-->  service worker  --storage-->  side panel
+                                                                            |
+                                                                            v
+                                                  127.0.0.1:8787 bridge/server.py
+                                                                            |
+                                                                            v
+                                       ConversationLibrary -&gt; XMLRepository -&gt; XML files
+                                                                            |
+                                                                            v
+                                                         trigram search index + export</pre>
+      <p>Only the local machine can reach the bridge. The extension requests no account data and uploads nothing to a third party; captured labels stay in extension session storage until cleared.</p>
+      <div class="note">The bridge binds to 127.0.0.1 and whitelists public library methods. Keep it running while the side panel is open.</div>
+    </section>
+
+    <section id="install">
+      <h2>Install and run</h2>
+      <ol class="steps">
+        <li>Download the extension archive with the button above and unzip it.</li>
+        <li>Open <code>chrome://extensions</code>, enable Developer mode, and choose <strong>Load unpacked</strong>. Select the unzipped <code>extension</code> folder.</li>
+        <li>Install the Python dependency (<code>pip install -e .</code>) from the repository root, then start the bridge: <code>python bridge/server.py</code>.</li>
+        <li>Open <code>chat.deepseek.com</code>, click the extension icon, and use <strong>Run end-to-end demo</strong> to see create, append, search and XML export work.</li>
+        <li>Perform ordinary actions on the chat page. Captured operations appear in the side panel with the matching FR identifier.</li>
+      </ol>
+      <h3>Verification</h3>
+      <p>The experiment scripts live in <code>experiments/</code>. Run <code>python experiments/concurrency_test.py --processes 8 --ops 100</code> for local multi-process verification, or <code>python experiments/scale_test.py --target-bytes 1048576</code> for a quick scale smoke test. Replace the byte target with <code>10737418240</code> for the full 10 GB dataset.</p>
+    </section>
+
+    <section>
+      <h2>Documentation map</h2>
+      <table>
+        <thead><tr><th>Document</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>docs/public-api.md</code></td><td>Full public method inventory, FR01-FR12</td></tr>
+          <tr><td><code>docs/fr_traceability_matrix.md</code></td><td>Page operation to requirement mapping</td></tr>
+          <tr><td><code>docs/literature_review_outline.md</code></td><td>Structure and candidate sources for the literature review</td></tr>
+          <tr><td><code>docs/deployment-and-errors.md</code></td><td>Deployment limits and error semantics</td></tr>
+          <tr><td><code>experiments/README.md</code></td><td>How to reproduce correctness and performance results</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Built for SOE206TC Assessment 002. AI assistance was used and is disclosed in the submitted report. Source: <a href="https://github.com/Yi-Lu2469117/SOE-CW2">Yi-Lu2469117/SOE-CW2</a>.
+    </footer>
+  </div>
+</body>
+</html>

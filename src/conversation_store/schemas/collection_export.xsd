@@ -1,0 +1,8 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<xs:include schemaLocation="conversation.xsd"/><xs:include schemaLocation="share.xsd"/><xs:include schemaLocation="preferences.xsd"/>
+<xs:element name="collection_export"><xs:complexType><xs:sequence>
+<xs:element ref="preferences"/>
+<xs:element name="conversations"><xs:complexType><xs:sequence><xs:element ref="conversation" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+<xs:element name="shares"><xs:complexType><xs:sequence><xs:element ref="share" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+</xs:sequence><xs:attribute name="format_version" use="required" fixed="1"/><xs:attribute name="exported_at" type="xs:dateTime" use="required"/></xs:complexType></xs:element>
+</xs:schema>

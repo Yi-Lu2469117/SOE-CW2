@@ -14,8 +14,10 @@
   </header>
   <main>
     <section>
-      <h2>Local bridge</h2>
-      <p class="hint" id="status-text">Checking local bridge...</p>
+      <h2>Captured XML</h2>
+      <p class="hint">XML blocks detected on chat.deepseek.com appear here. Download any block as a .xml file.</p>
+      <div id="xml-list" class="xml-list"><p class="empty">No XML captured yet. Open a DeepSeek chat containing an XML code block.</p></div>
+      <button id="clear-xml" class="ghost">Clear captured XML</button>
     </section>
 
     <section>
@@ -26,12 +28,14 @@
     </section>
 
     <section>
-      <h2>Actions</h2>
+      <h2>Local bridge &amp; actions</h2>
+      <p class="hint" id="status-text">Checking local bridge...</p>
+      <p class="hint">The bridge is optional. XML capture and download above work locally without it.</p>
       <div class="actions">
         <button id="demo">Run end-to-end demo</button>
         <button id="search">Search conversations</button>
         <button id="list">List conversations</button>
-        <button id="export" class="ghost">Download XML export</button>
+        <button id="export" class="ghost">Library XML export</button>
       </div>
       <label class="field">Search query
         <input id="query" type="text" value="conversation" spellcheck="false">

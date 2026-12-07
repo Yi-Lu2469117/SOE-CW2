@@ -119,11 +119,24 @@ async function armOnOpen() {
   try { await chrome.runtime.sendMessage({ type: 'cw2:panel-open' }); } catch (e) { /* no tab yet */ }
 }
 
-/* Re-arm each time the panel becomes visible, so "only after opening" stays true. */
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') armOnOpen();
+/* Explicitly capture the conversation already on the page. */
+document.getElementById('capture-current').addEventListener('click', async (event) => {
+  const btn = event.currentTarget;
+  try {
+    await chrome.runtime.sendMessage({ type: 'cw2:capture-current' });
+    const original = btn.textContent;
+    btn.textContent = '✓ Captured the current chat';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = original; btn.classList.remove('done'); }, 2000);
+  } catch (e) {
+    btn.textContent = 'Open a chat.deepseek.com tab first';
+    setTimeout(() => { btn.textContent = 'Capture the chat already on this page →'; }, 2200);
+  }
+  render();
 });
 
+/* Arm once on load. Do NOT re-arm on visibilitychange: clicking back into the
+   panel would otherwise swallow the message the user just sent. */
 armOnOpen();
 render();
 setInterval(render, 700);

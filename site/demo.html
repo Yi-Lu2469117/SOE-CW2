@@ -11,16 +11,17 @@
     --line:#E7ECF5;--text:#1B2436;--mute:#8592A8;--blue:#4F6BED;--soft:#EAF0FF;
     --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
     --spring:cubic-bezier(.34,1.56,.64,1);
-    --blur:blur(18px) saturate(160%);
+    --blur:blur(24px) saturate(170%);
   }
   *{box-sizing:border-box}
   body{margin:0;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:#fff}
   .wrap{max-width:1240px;margin:0 auto;padding:0 40px}
 
-  /* sticky header: frosted glass, deep text keeps it crisp while scrolling */
-  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);
-    backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
-    border-bottom:1px solid rgba(206,218,242,.95);box-shadow:0 6px 24px rgba(79,107,237,.045)}
+  /* sticky header: tinted frosted glass so the effect is visible on a white page */
+  header{position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,rgba(238,244,255,.88),rgba(247,250,255,.82));
+    backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+    border-bottom:1px solid rgba(190,207,242,.85);box-shadow:0 6px 24px rgba(79,107,237,.06)}
   .head-inner{max-width:1240px;margin:0 auto;padding:18px 40px;display:flex;justify-content:space-between;align-items:center;gap:20px}
   .logo{display:flex;align-items:center;gap:9px;font:600 16px var(--mono);white-space:nowrap}
   .logo .mark{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px}
@@ -56,7 +57,7 @@
   /* three numbers */
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:12px 0 60px;max-width:900px;margin:0 auto}
   .stat{text-align:center}
-  .stat .n{font:600 52px var(--mono);color:var(--blue);line-height:1.1}
+  .stat .n{font:600 52px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--blue);line-height:1.1;font-variant-numeric:lining-nums}
   .stat .l{font:13px var(--mono);color:var(--mute);margin-top:6px}
 
   /* section headings */

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "SOE-CW2 Conversation Context Bridge",
+  "name": "SOE-CW2",
   "version": "1.0.0",
   "description": "Captures DeepSeek chat-page operations and applies them through the SOE-CW2 XML conversation library.",
   "permissions": [

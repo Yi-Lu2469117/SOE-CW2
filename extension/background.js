@@ -14,6 +14,16 @@ function normalizeXml(message) {
   };
 }
 
+function normalizeMessage(message) {
+  return {
+    id: String(message.id || Date.now()),
+    role: String(message.role || 'assistant'),
+    text: String(message.text || ''),
+    url: String(message.url || ''),
+    at: String(message.at || new Date().toISOString())
+  };
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message && message.type === 'cw2:operation') {
     const event = {
@@ -41,6 +51,31 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ok: true, item, count: next.length });
       });
     });
+    return true;
+  }
+
+  if (message && message.type === 'cw2:message') {
+    const item = normalizeMessage(message);
+    chrome.storage.session.get('cw2_messages', (data) => {
+      const list = (data.cw2_messages || []).filter((entry) => entry.id !== item.id);
+      list.push(item);
+      const next = list.slice(-120);
+      chrome.storage.session.set({ cw2_messages: next }, () => {
+        sendResponse({ ok: true, item, count: next.length });
+      });
+    });
+    return true;
+  }
+
+  if (message && message.type === 'cw2:get-messages') {
+    chrome.storage.session.get('cw2_messages', (data) => {
+      sendResponse({ ok: true, items: data.cw2_messages || [] });
+    });
+    return true;
+  }
+
+  if (message && message.type === 'cw2:clear-messages') {
+    chrome.storage.session.set({ cw2_messages: [] }, () => sendResponse({ ok: true }));
     return true;
   }
 

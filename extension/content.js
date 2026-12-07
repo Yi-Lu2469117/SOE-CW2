@@ -15,10 +15,13 @@
     { re: /(点赞|好评|like)/i, fr: 'FR08', method: 'set_feedback' },
     { re: /(点踩|差评|dislike)/i, fr: 'FR08', method: 'set_feedback' },
     { re: /(上传|附件|upload|attach)/i, fr: 'FR10', method: 'add_pending_attachment' },
-    { re: /(导出|export)/i, fr: 'FR12', method: 'export_collection' }
+    { re: /(导出|export|下载|download)/i, fr: 'FR12', method: 'export_collection' },
+    { re: /(复制|copy)/i, fr: 'FR12', method: 'copy_content' },
+    { re: /(运行|run|execute)/i, fr: 'FR12', method: 'run_action' }
   ];
 
   let last = 0;
+  let lastLabel = '';
   const badge = document.createElement('div');
   badge.id = 'cw2-badge';
   badge.setAttribute('style', [
@@ -53,14 +56,17 @@
 
   document.addEventListener('click', (event) => {
     const now = Date.now();
-    if (now - last < 400) return;
     const el = candidate(event.target);
     if (!el) return;
     const label = labelOf(el);
     if (!label) return;
+    // suppress only repeated clicks on the SAME control; distinct actions
+    // (upload, delete, copy, ...) must all be captured in real time
+    if (label === lastLabel && now - last < 350) return;
     const hit = RULES.find((rule) => rule.re.test(label));
-    const rule = hit || { fr: 'unmapped', method: 'observed_click' };
+    const rule = hit || { fr: 'ACTION', method: 'observed_click' };
     last = now;
+    lastLabel = label;
     badge.textContent = rule.fr + '  ' + label.slice(0, 40);
     chrome.runtime.sendMessage({
       type: 'cw2:operation',
@@ -81,8 +87,9 @@
   });
 
   /* ---------- XML capture from the page ---------- */
-  const HTML_DOC = /<!doctype\s+html|<html\b|<head\b|<body\b|<script\b|<style\b/i;
-  const HTML_ROOT = /^(html|head|body|script|style|nav|footer|header|section|article)$/i;
+  // Only exclude a complete HTML document; XML fragments may legitimately
+  // contain script/style/xslt elements, so those are allowed.
+  const HTML_DOC = /<!doctype\s+html|<html\b|<head\b|<body\b/i;
   const seen = new Set();
 
   function escapeRegExp(value) {
@@ -99,7 +106,7 @@
       .replace(/^<!DOCTYPE[^>\[]*(?:\[[\s\S]*?\])?[^>]*>/i, '')
       .replace(/^<!--[\s\S]*?-->/, '').trim();
     const match = body.match(/^<([A-Za-z][\w:.-]*)/);
-    if (!match || HTML_ROOT.test(match[1])) return false;
+    if (!match) return false;
     return new RegExp('</' + escapeRegExp(match[1]) + '\\s*>\\s*$').test(body);
   }
 

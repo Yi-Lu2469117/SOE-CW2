@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOE-CW2 · Live Demo</title>
+  <style>
+    :root {
+      --ink:#111827; --muted:#6b7280; --faint:#9ca3af; --line:#e5e7eb;
+      --accent:#2563eb; --accent-soft:#eff6ff; --ok:#059669; --ok-soft:#ecfdf5;
+      --bg:#ffffff; --soft:#f9fafb; --code:#f3f4f6; --browser:#f3f4f6;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+    .wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+    header { border-bottom:1px solid var(--line); padding:16px 0; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+    .brand { font-weight:700; letter-spacing:-.02em; }
+    .brand span { color:var(--accent); }
+    nav a { color:var(--muted); text-decoration:none; margin-left:18px; font-size:13px; }
+    nav a:hover { color:var(--accent); }
+    .hero { padding:60px 0 44px; }
+    .eyebrow { color:var(--accent); font-weight:700; letter-spacing:.09em; text-transform:uppercase; font-size:11px; }
+    h1 { font-size:42px; line-height:1.14; letter-spacing:-.03em; margin:12px 0 16px; max-width:760px; }
+    .lead { font-size:18px; color:var(--muted); max-width:720px; margin:0; }
+    .cta { display:flex; gap:10px; flex-wrap:wrap; margin-top:26px; }
+    .btn { display:inline-block; padding:12px 18px; border-radius:9px; background:var(--ink); color:#fff; text-decoration:none; font-weight:600; font-size:14px; border:1px solid var(--ink); cursor:pointer; }
+    .btn.secondary { background:#fff; color:var(--ink); border-color:var(--line); }
+    .btn.ghost { background:var(--accent-soft); color:var(--accent); border-color:var(--accent-soft); }
+    .btn:hover { opacity:.9; }
+    section { padding:44px 0; border-top:1px solid var(--line); }
+    h2 { font-size:25px; letter-spacing:-.02em; margin:0 0 6px; }
+    .sub { color:var(--muted); margin:0 0 22px; font-size:14px; }
+    .demo-tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+    .demo-tools .hint { color:var(--faint); font-size:12px; margin-left:auto; }
+    .grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr); gap:18px; align-items:start; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } h1 { font-size:32px; } }
+
+    /* mock browser */
+    .browser { border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--browser); box-shadow:0 8px 24px rgba(17,24,39,.07); }
+    .bar { display:flex; align-items:center; gap:8px; padding:10px 14px; background:#fff; border-bottom:1px solid var(--line); }
+    .dots { display:flex; gap:6px; }
+    .dots i { width:9px; height:9px; border-radius:50%; background:#d1d5db; display:block; }
+    .url { flex:1; margin:0 10px; background:var(--code); border-radius:6px; padding:5px 10px; font:11px ui-monospace,Menlo,monospace; color:var(--muted); text-align:center; }
+    .badge-mini { font:10px ui-monospace,Menlo,monospace; background:var(--ink); color:#fff; padding:4px 7px; border-radius:5px; }
+    .app { display:grid; grid-template-columns:190px 1fr; min-height:430px; background:#fff; }
+    @media (max-width:560px) { .app { grid-template-columns:1fr; } .sidebar { display:none; } }
+    .sidebar { border-right:1px solid var(--line); padding:12px 10px; background:var(--soft); }
+    .side-btn { width:100%; text-align:left; padding:8px 10px; border:1px solid var(--line); background:#fff; border-radius:7px; font-size:12px; cursor:pointer; margin-bottom:10px; }
+    .side-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .search { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:7px; font-size:12px; margin-bottom:10px; }
+    .conv { padding:7px 9px; border-radius:6px; font-size:12px; color:var(--muted); margin-bottom:3px; cursor:pointer; display:flex; gap:6px; align-items:center; }
+    .conv.active { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+    .conv .pin { color:var(--accent); font-size:10px; }
+    .chat { display:flex; flex-direction:column; min-width:0; }
+    .chat-bar { display:flex; gap:6px; padding:9px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .chip { font-size:11px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; color:var(--muted); white-space:nowrap; }
+    .chip:hover { border-color:var(--accent); color:var(--accent); }
+    .messages { flex:1; padding:16px; overflow:auto; max-height:280px; }
+    .msg { max-width:88%; padding:9px 12px; border-radius:10px; margin-bottom:10px; font-size:13px; }
+    .msg.user { background:var(--accent-soft); margin-left:auto; }
+    .msg.bot { background:var(--soft); border:1px solid var(--line); }
+    .msg .meta { font:10px ui-monospace,Menlo,monospace; color:var(--faint); display:block; margin-top:4px; }
+    .composer { border-top:1px solid var(--line); padding:10px 12px; }
+    .composer-row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .input { flex:1; min-width:120px; padding:8px 10px; border:1px solid var(--line); border-radius:7px; font-size:12px; }
+    .toggle { font-size:11px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; color:var(--muted); }
+    .toggle.on { background:var(--accent-soft); border-color:#bfdbfe; color:var(--accent); }
+    .send { background:var(--accent); color:#fff; border:1px solid var(--accent); padding:7px 13px; border-radius:7px; font-size:12px; font-weight:600; cursor:pointer; }
+
+    /* pipeline */
+    .side { display:flex; flex-direction:column; gap:16px; }
+    .panel { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    .panel h3 { margin:0; padding:11px 14px; font-size:13px; background:var(--soft); border-bottom:1px solid var(--line); }
+    .steps { padding:12px 14px; }
+    .step { display:flex; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); }
+    .step:last-child { border-bottom:0; }
+    .step .n { width:22px; height:22px; flex:0 0 22px; border-radius:50%; background:var(--code); color:var(--muted); display:grid; place-items:center; font-size:11px; font-weight:700; }
+    .step .t { font-size:12px; }
+    .step .t b { display:block; font-size:12px; }
+    .step .t small { color:var(--faint); font:10px ui-monospace,Menlo,monospace; }
+    .step.active .n { background:var(--accent); color:#fff; }
+    .step.active .t b { color:var(--accent); }
+    .step.done .n { background:var(--ok-soft); color:var(--ok); }
+    .log-wrap { max-height:230px; overflow:auto; }
+    table { width:100%; border-collapse:collapse; font-size:11px; }
+    th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); background:var(--soft); font-weight:600; position:sticky; top:0; }
+    td code { font:10px ui-monospace,Menlo,monospace; background:var(--code); padding:1px 4px; border-radius:3px; }
+    .fr { color:var(--accent); font-weight:700; white-space:nowrap; }
+    .empty { color:var(--faint); padding:14px; font-size:12px; }
+    .xml { background:#111827; color:#d1d5db; border-radius:10px; padding:14px; font:11px/1.7 ui-monospace,Menlo,monospace; overflow:auto; max-height:230px; white-space:pre; }
+    .xml .k { color:#93c5fd; } .xml .v { color:#86efac; } .xml .tag { color:#f9a8d4; }
+    .status { font:11px ui-monospace,Menlo,monospace; color:var(--ok); padding:8px 14px; border-top:1px solid var(--line); background:var(--ok-soft); }
+
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+    .card { border:1px solid var(--line); border-radius:11px; padding:16px; }
+    .card h3 { margin:0 0 6px; font-size:14px; }
+    .card p { margin:0; color:var(--muted); font-size:13px; }
+    .card .fr { display:inline-block; margin-bottom:8px; }
+    .download-box { background:var(--soft); border:1px solid var(--line); border-radius:14px; padding:24px; display:flex; gap:20px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .download-box p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+    footer { border-top:1px solid var(--line); padding:24px 0 50px; color:var(--muted); font-size:12px; }
+    footer a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">SOE<span>·</span>CW2 / Live Demo</div>
+      <nav>
+        <a href="#demo">Interactive demo</a>
+        <a href="#coverage">Coverage</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/Yi-Lu2469117/SOE-CW2" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div class="eyebrow">SOE206TC · Assessment 002</div>
+      <h1>Watch a page click become a validated XML record.</h1>
+      <p class="lead">An interactive walkthrough of the Chrome bridge. Click any control in the simulated chat page on the left and trace the operation through FR tagging, the local bridge call and the XML write on the right. The real extension performs the same pipeline against <code>chat.deepseek.com</code>.</p>
+      <div class="cta">
+        <a class="btn" href="https://raw.githubusercontent.com/Yi-Lu2469117/SOE-CW2/main/dist/soe-cw2-extension.zip">Download extension (.zip)</a>
+        <a class="btn secondary" href="index.html">Project overview</a>
+        <a class="btn ghost" href="#demo">Try the demo ↓</a>
+      </div>
+    </div>
+
+    <section id="demo">
+      <h2>Interactive walkthrough</h2>
+      <p class="sub">Self-contained: this simulation runs in the browser with no backend. It illustrates the data path; the shipped extension calls the Python library through the local bridge for real.</p>
+      <div class="demo-tools">
+        <button class="btn" id="autoBtn">Run guided demo</button>
+        <button class="btn secondary" id="resetBtn">Reset</button>
+        <button class="btn secondary" id="clearBtn">Clear log</button>
+        <span class="hint">Tip: click the controls in the mock page — New chat, Pin, Search, Send, Regenerate, Share, Export…</span>
+      </div>
+      <div class="grid">
+        <div class="browser">
+          <div class="bar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="url">chat.deepseek.com</div>
+            <div class="badge-mini">CW2 bridge ready</div>
+          </div>
+          <div class="app">
+            <aside class="sidebar">
+              <button class="side-btn" data-op="new">＋ New chat</button>
+              <input class="search" id="searchInput" placeholder="Search conversations…">
+              <div id="convList">
+                <div class="conv active" data-id="c-001">★ XML storage design</div>
+                <div class="conv" data-id="c-002">Transaction recovery notes</div>
+                <div class="conv" data-id="c-003">Trigram index plan</div>
+              </div>
+            </aside>
+            <main class="chat">
+              <div class="chat-bar">
+                <button class="chip" data-op="rename">Rename</button>
+                <button class="chip" data-op="pin">Pin</button>
+                <button class="chip" data-op="share">Share</button>
+                <button class="chip" data-op="edit">Edit</button>
+                <button class="chip" data-op="regenerate">Regenerate</button>
+                <button class="chip" data-op="stop">Stop</button>
+                <button class="chip" data-op="resume">Continue</button>
+                <button class="chip" data-op="like">Like</button>
+                <button class="chip" data-op="dislike">Dislike</button>
+                <button class="chip" data-op="thinking">Deep thinking</button>
+                <button class="chip" data-op="web">Web search</button>
+                <button class="chip" data-op="attach">Attach file</button>
+                <button class="chip" data-op="delete">Delete</button>
+                <button class="chip" data-op="export">Export</button>
+              </div>
+              <div class="messages" id="messages">
+                <div class="msg user">How are conversations stored? <span class="meta">FR05 · append_user_message</span></div>
+                <div class="msg bot">Each conversation is a tree of message nodes persisted as schema-validated XML. <span class="meta">FR07 · complete_response</span></div>
+              </div>
+              <div class="composer">
+                <div class="composer-row">
+                  <input class="input" id="msgInput" placeholder="Send a message…">
+                  <button class="toggle" id="thinkingBtn">Deep thinking</button>
+                  <button class="toggle" id="webBtn">Web search</button>
+                  <button class="send" data-op="send">Send</button>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="panel">
+            <h3>Operation pipeline</h3>
+            <div class="steps" id="steps">
+              <div class="step" data-step="0"><div class="n">1</div><div class="t"><b>Page operation</b><small>content.js · label captured</small></div></div>
+              <div class="step" data-step="1"><div class="n">2</div><div class="t"><b>FR tagging</b><small>RULES → FR + method</small></div></div>
+              <div class="step" data-step="2"><div class="n">3</div><div class="t"><b>Local bridge</b><small>127.0.0.1:8787 · whitelist</small></div></div>
+              <div class="step" data-step="3"><div class="n">4</div><div class="t"><b>XML write</b><small>journal → commit → file</small></div></div>
+            </div>
+            <div class="status" id="status">Ready — click a control to begin</div>
+          </div>
+          <div class="panel">
+            <h3>XML on disk</h3>
+            <div class="xml" id="xml">// waiting for the first operation…</div>
+          </div>
+          <div class="panel">
+            <h3>Event log</h3>
+            <div class="log-wrap">
+              <table>
+                <thead><tr><th>Label</th><th>FR</th><th>Method</th></tr></thead>
+                <tbody id="log"><tr><td colspan="3" class="empty">No operations recorded yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="coverage">
+      <h2>What is covered</h2>
+      <p class="sub">The same FR identifiers are used in the extension, the traceability matrix and the submitted report.</p>
+      <div class="cards">
+        <div class="card"><span class="fr">FR01</span><h3>Conversation lifecycle</h3><p>Create, rename, open, delete and pin conversations. Each write is one transaction.</p></div>
+        <div class="card"><span class="fr">FR04 / FR05</span><h3>Messages and search</h3><p>Append user messages, read branches, and search with a trigram index plus scan fallback.</p></div>
+        <div class="card"><span class="fr">FR06 / FR07</span><h3>Versions and streaming</h3><p>Edit and regenerate create sibling versions; stop and resume drive the response state machine.</p></div>
+        <div class="card"><span class="fr">FR08 / FR09</span><h3>Feedback and sharing</h3><p>Like/dislike ratings and selective local share snapshots with revocation.</p></div>
+        <div class="card"><span class="fr">FR10 / FR11</span><h3>Attachments and metadata</h3><p>Attachment metadata, deep-thinking mode, web references and usage records.</p></div>
+        <div class="card"><span class="fr">FR12</span><h3>Preferences and export</h3><p>Data-preference declaration, collection export and global deletion.</p></div>
+      </div>
+    </section>
+
+    <section id="download">
+      <h2>Download and run it yourself</h2>
+      <p class="sub">Unzip the archive, load the extension in Chrome developer mode, start the local bridge, then visit the chat page.</p>
+      <div class="download-box">
+        <div>
+          <strong>SOE-CW2 Chrome extension · v0.1</strong>
+          <p>Manifest V3 · side panel · local HTTP bridge · no account data collected.</p>
+        </div>
+        <div class="cta" style="margin-top:0">
+          <a class="btn" href="https://raw.githubusercontent.com/Yi-Lu2469117/SOE-CW2/main/dist/soe-cw2-extension.zip">Download extension (.zip)</a>
+          <a class="btn secondary" href="https://github.com/Yi-Lu2469117/SOE-CW2">View source</a>
+        </div>
+      </div>
+      <pre>unzip soe-cw2-extension.zip
+# chrome://extensions → Developer mode → Load unpacked → select the extension folder
+pip install -e .
+python bridge/server.py
+# open chat.deepseek.com, use the side panel</pre>
+    </section>
+
+    <footer>
+      Built for SOE206TC Assessment 002. AI assistance was used and is disclosed in the submitted report. Source and documentation: <a href="https://github.com/Yi-Lu2469117/SOE-CW2">Yi-Lu2469117/SOE-CW2</a>.
+    </footer>
+  </div>
+
+  <script>
+    const OPS = {
+      new:        { label:'New chat',            fr:'FR01',      method:'create_conversation',      note:'create conversation record' },
+      rename:     { label:'Rename',              fr:'FR01',      method:'rename_conversation',      note:'update title + updated_at' },
+      pin:        { label:'Pin conversation',    fr:'FR02',      method:'set_pinned',               note:'toggle pinned flag' },
+      delete:     { label:'Delete conversation', fr:'FR01',      method:'delete_conversation',      note:'cascade share revocation' },
+      search:     { label:'Search conversations',fr:'FR04',      method:'search',                   note:'trigram index / scan fallback' },
+      send:       { label:'Send message',        fr:'FR05',      method:'append_user_message',      note:'append node with parent link' },
+      regenerate: { label:'Regenerate reply',    fr:'FR06',      method:'regenerate_response',      note:'store sibling version' },
+      edit:       { label:'Edit message',        fr:'FR06',      method:'edit_user_message',        note:'retain original version' },
+      stop:       { label:'Stop generation',     fr:'FR07',      method:'stop_response',            note:'generating → stopped' },
+      resume:     { label:'Continue generation', fr:'FR07',      method:'resume_response',          note:'stopped → generating' },
+      like:       { label:'Like reply',          fr:'FR08',      method:'set_feedback',             note:'rating = like' },
+      dislike:    { label:'Dislike reply',       fr:'FR08',      method:'set_feedback',             note:'rating = dislike' },
+      thinking:   { label:'Deep thinking on',    fr:'FR11',      method:'update_response_metadata', note:'mode = deep_thinking' },
+      web:        { label:'Web search on',       fr:'FR11',      method:'update_response_metadata', note:'references recorded' },
+      attach:     { label:'Attach file',         fr:'FR10',      method:'add_pending_attachment',   note:'metadata only' },
+      share:      { label:'Share selection',     fr:'FR09',      method:'create_share',             note:'immutable local snapshot' },
+      export:     { label:'Export collection',   fr:'FR12',      method:'export_collection',        note:'atomic hard-link publication' }
+    };
+    const GUIDED = ['new','send','regenerate','search','share','export'];
+    const state = { count:0, pinned:false, messages:[], busy:false };
+    const $ = (s) => document.querySelector(s);
+    const status = $('#status'), xml = $('#xml'), log = $('#log'), steps = document.querySelectorAll('.step');
+
+    function hashPath(id) {
+      let h = 0;
+      for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+      const a = h.toString(16).padStart(4,'0');
+      return 'store/conversations/' + a.slice(0,2) + '/' + a.slice(2,4) + '/' + id + '.xml';
+    }
+    function xmlFor(op) {
+      const id = 'demo-' + String(state.count).padStart(3,'0');
+      const title = op.label;
+      return '<conversation id="' + id + '" pinned="' + state.pinned + '">\n' +
+             '  <title>' + title + '</title>\n' +
+             '  <updated_at>2026-12-07T11:52:00Z</updated_at>\n' +
+             '  <messages count="' + state.messages.length + '">\n' +
+             state.messages.map((m,i) => '    <message id="m-' + (i+1) + '" role="' + m.role + '">' + m.text + '</message>').join('\n') +
+             (state.messages.length ? '\n' : '') +
+             '  </messages>\n' +
+             '</conversation>\n\n<!-- ' + hashPath(id) + ' -->';
+    }
+    function animateSteps(cb) {
+      steps.forEach(s => s.classList.remove('active','done'));
+      let i = 0;
+      const tick = () => {
+        steps.forEach((s,j) => { s.classList.toggle('active', j === i); s.classList.toggle('done', j < i); });
+        i++;
+        if (i <= steps.length) setTimeout(tick, 230);
+        else if (cb) cb();
+      };
+      tick();
+    }
+    function appendMessage(text, role) {
+      state.messages.push({ role, text });
+      const box = document.createElement('div');
+      box.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+      box.innerHTML = text + ' <span class="meta">' + (role === 'user' ? 'FR05 · append_user_message' : 'FR07 · complete_response') + '</span>';
+      $('#messages').appendChild(box);
+      $('#messages').scrollTop = $('#messages').scrollHeight;
+    }
+    function run(opKey) {
+      if (state.busy) return;
+      const op = OPS[opKey];
+      if (!op) return;
+      state.busy = true;
+      state.count++;
+      status.textContent = 'Captured: ' + op.label + ' → ' + op.fr;
+      if (opKey === 'pin') state.pinned = !state.pinned;
+      if (opKey === 'send') {
+        const input = $('#msgInput');
+        appendMessage(input.value.trim() || 'Tell me about XML transactions', 'user');
+        input.value = '';
+        setTimeout(() => appendMessage('Written through the library as a new message node.', 'bot'), 500);
+      }
+      if (opKey === 'new') {
+        const conv = document.createElement('div');
+        conv.className = 'conv';
+        conv.textContent = 'New conversation ' + (state.count + 2);
+        $('#convList').appendChild(conv);
+      }
+      if (log.querySelector('.empty')) log.innerHTML = '';
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + op.label + '</td><td class="fr">' + op.fr + '</td><td><code>' + op.method + '</code></td>';
+      log.insertBefore(tr, log.firstChild);
+      animateSteps(() => {
+        status.textContent = 'Committed — ' + op.note;
+        xml.innerHTML = xmlFor(op).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+          .replace(/(&lt;\/?)([\w-]+)/g,'$1<span class="tag">$2</span>');
+        state.busy = false;
+      });
+    }
+    document.querySelectorAll('[data-op]').forEach(el => {
+      el.addEventListener('click', () => run(el.dataset.op));
+    });
+    $('#searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run('search'); } });
+    $('#thinkingBtn').addEventListener('click', () => { $('#thinkingBtn').classList.toggle('on'); run('thinking'); });
+    $('#webBtn').addEventListener('click', () => { $('#webBtn').classList.toggle('on'); run('web'); });
+    $('#clearBtn').addEventListener('click', () => { log.innerHTML = '<tr><td colspan="3" class="empty">No operations recorded yet.</td></tr>'; });
+    $('#resetBtn').addEventListener('click', () => {
+      state.count = 0; state.pinned = false; state.messages = []; state.busy = false;
+      log.innerHTML = '<tr><td colspan="3" class="empty">No operations recorded yet.</td></tr>';
+      xml.innerHTML = '// waiting for the first operation…';
+      status.textContent = 'Ready — click a control to begin';
+      $('#messages').innerHTML = '<div class="msg user">How are conversations stored? <span class="meta">FR05 · append_user_message</span></div><div class="msg bot">Each conversation is a tree of message nodes persisted as schema-validated XML. <span class="meta">FR07 · complete_response</span></div>';
+      steps.forEach(s => s.classList.remove('active','done'));
+    });
+    $('#autoBtn').addEventListener('click', async () => {
+      if (state.busy) return;
+      $('#resetBtn').click();
+      for (const key of GUIDED) {
+        await new Promise(r => setTimeout(r, 300));
+        run(key);
+        await new Promise(r => setTimeout(r, 1250));
+      }
+    });
+  </script>
+</body>
+</html>

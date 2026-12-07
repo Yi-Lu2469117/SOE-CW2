@@ -12,30 +12,46 @@ function normalizeMessage(message) {
   };
 }
 
-/* Forward an arm/reset command to the active DeepSeek tab. */
-function relayToActiveTab(type, callback) {
+/* Make sure the content script is actually running in the active DeepSeek
+   tab, then deliver a command. Chrome does NOT re-inject scripts into tabs
+   that were already open before an extension reload — so we inject here. */
+function ensureContentAndSend(type, callback) {
   chrome.tabs.query({ active: true, lastFocusedWindow: true }, (tabs) => {
     const tab = tabs && tabs[0];
     if (!tab || !tab.id || !/chat\.deepseek\.com/.test(tab.url || '')) {
       if (callback) callback({ ok: false, reason: 'no DeepSeek tab' });
       return;
     }
-    chrome.tabs.sendMessage(tab.id, { type }, () => {
-      if (callback) callback({ ok: true });
-    });
+    const deliver = () => {
+      chrome.tabs.sendMessage(tab.id, { type }, () => {
+        if (callback) callback({ ok: true });
+      });
+    };
+    try {
+      chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] }, () => {
+        /* Re-injection is harmless: the in-page guard stops duplicates. */
+        if (chrome.runtime.lastError) { /* noop */ }
+        deliver();
+      });
+    } catch (e) {
+      deliver();
+    }
   });
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || !message.type) return undefined;
 
-  /* panel announces it is open -> arm capture on the current page */
   if (message.type === 'cw2:panel-open') {
-    relayToActiveTab('cw2:arm', (res) => sendResponse(res || { ok: true }));
+    ensureContentAndSend('cw2:arm', (res) => sendResponse(res || { ok: true }));
     return true;
   }
   if (message.type === 'cw2:reset') {
-    relayToActiveTab('cw2:reset', (res) => sendResponse(res || { ok: true }));
+    ensureContentAndSend('cw2:reset', (res) => sendResponse(res || { ok: true }));
+    return true;
+  }
+  if (message.type === 'cw2:capture-current') {
+    ensureContentAndSend('cw2:capture-current', (res) => sendResponse(res || { ok: true }));
     return true;
   }
 

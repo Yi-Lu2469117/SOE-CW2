@@ -79,4 +79,70 @@
       method: String(detail.method || 'append_user_message')
     }).catch(() => {});
   });
+
+  /* ---------- XML capture from the page ---------- */
+  const HTML_DOC = /<!doctype\s+html|<html\b|<head\b|<body\b|<script\b|<style\b/i;
+  const HTML_ROOT = /^(html|head|body|script|style|nav|footer|header|section|article)$/i;
+  const seen = new Set();
+
+  function escapeRegExp(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function looksLikeXml(text) {
+    const value = String(text || '').trim();
+    if (value.length < 5 || value.length > 200000) return false;
+    if (value[0] !== '<') return false;
+    if (HTML_DOC.test(value)) return false;
+    // skip XML declaration / DOCTYPE / comments before the root element
+    const body = value.replace(/^<\?xml[\s\S]*?\?>/i, '')
+      .replace(/^<!DOCTYPE[^>\[]*(?:\[[\s\S]*?\])?[^>]*>/i, '')
+      .replace(/^<!--[\s\S]*?-->/, '').trim();
+    const match = body.match(/^<([A-Za-z][\w:.-]*)/);
+    if (!match || HTML_ROOT.test(match[1])) return false;
+    return new RegExp('</' + escapeRegExp(match[1]) + '\\s*>\\s*$').test(body);
+  }
+
+  function fingerprint(text) {
+    let hash = 0;
+    for (let i = 0; i < text.length; i += 1) {
+      hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
+    }
+    return String(hash);
+  }
+
+  function captureXml() {
+    const blocks = document.querySelectorAll(
+      'pre, code, [data-testid*="code"], [class*="code-block"], [class*="CodeBlock"]'
+    );
+    blocks.forEach((node) => {
+      if (node.parentElement && node.parentElement.tagName === 'PRE') return;
+      const text = (node.textContent || '').replace(/\r\n/g, '\n');
+      if (!looksLikeXml(text)) return;
+      const id = fingerprint(text);
+      if (seen.has(id)) return;
+      seen.add(id);
+      const rootMatch = text.match(/^<([A-Za-z][\w:.-]*)/);
+      const root = rootMatch ? rootMatch[1] : 'document';
+      badge.textContent = 'XML captured: ' + root;
+      chrome.runtime.sendMessage({
+        type: 'cw2:xml',
+        id,
+        root,
+        text,
+        url: location.href,
+        at: new Date().toISOString()
+      }).catch(() => {});
+    });
+  }
+
+  let scanTimer = null;
+  function scheduleScan() {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(captureXml, 250);
+  }
+
+  captureXml();
+  const observer = new MutationObserver(scheduleScan);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
 })();

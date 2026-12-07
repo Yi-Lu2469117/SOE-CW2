@@ -1,12 +1,17 @@
 (() => {
+  /* Guard against duplicate injection (auto-inject on panel open). */
+  if (window.__cw2Loaded) return;
+  window.__cw2Loaded = true;
+
   /* ------------------------------------------------------------------
      SOE-CW2 conversation capture
-     Only messages that appear AFTER the side panel is opened are captured.
-     Existing history on the page is used as a baseline and ignored.
+     Armed only after the side panel is opened. Messages already on the
+     page at that moment form the baseline and are ignored; only new
+     messages are captured. One clean bubble per message.
      ------------------------------------------------------------------ */
 
   let armed = false;
-  const baseline = new Set();          // turn keys present when the panel was opened
+  const baseline = new Set();
 
   function cleanText(text) {
     return String(text || '')
@@ -21,19 +26,14 @@
     return String(h);
   }
 
-  /* DeepSeek: fine-grained status/reasoning text is NOT conversation. */
+  /* DeepSeek status/reasoning text is not conversation. */
   const STATUS_RE = /^(正在搜索|搜索中|搜索到|已搜索|已找到|引用|正在思考|思考中|思考过程|深度思考|已深度思考|正在生成|生成中|正在分析|分析中|联网搜索|智能搜索|搜索网页|正在读取|读取中|正在查询|查询中|正在打开|阅读中)|^\d+\s*(个网页|篇资料|条结果|个来源)|\b(Searching|Thinking|Thought for|Sources|References|Search results)\b/i;
 
   function stripStatus(text) {
-    return cleanText(text)
-      .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => l && !STATUS_RE.test(l))
-      .join('\n')
-      .trim();
+    return cleanText(text).split('\n').map((l) => l.trim())
+      .filter((l) => l && !STATUS_RE.test(l)).join('\n').trim();
   }
 
-  /* --- locate chat turns ------------------------------------------- */
   function getTurns() {
     const visible = document.querySelector('.ds-virtual-list-visible-items');
     if (visible) {
@@ -52,11 +52,9 @@
       ('i' + index + '-' + fingerprint((turn.innerText || turn.textContent || '').slice(0, 60)));
   }
 
-  /* --- extract one clean message per turn -------------------------- */
   function extractTurn(turn) {
     const isAssistant = !!turn.querySelector('.ds-markdown');
     const clone = turn.cloneNode(true);
-    // remove reasoning, status rows, buttons and icons before reading text
     clone.querySelectorAll('.ds-think-content, [class*="think-content"], [class*="Thinking"], button, [role="button"], svg').forEach((n) => n.remove());
 
     if (isAssistant) {
@@ -74,10 +72,10 @@
     if (!armed) return;
     getTurns().forEach((turn, index) => {
       const key = turnKey(turn, index);
-      if (baseline.has(key)) return;              // existed before the panel was opened
+      if (baseline.has(key)) return;
       const msg = extractTurn(turn);
       if (!msg) return;
-      const id = 'm-' + key + '-' + msg.role;     // stable id: streaming updates replace, never duplicate
+      const id = 'm-' + key + '-' + msg.role;
       chrome.runtime.sendMessage({
         type: 'cw2:message', id, role: msg.role, text: msg.text,
         url: location.href, at: new Date().toISOString()
@@ -85,27 +83,41 @@
     });
   }
 
-  /* --- arm / re-arm ------------------------------------------------- */
   function arm(reset) {
     baseline.clear();
     getTurns().forEach((turn, index) => baseline.add(turnKey(turn, index)));
     armed = true;
+    try { chrome.storage.session.set({ cw2_armed: true }); } catch (e) { /* storage may be unavailable */ }
     if (reset) chrome.runtime.sendMessage({ type: 'cw2:clear-messages' }).catch(() => {});
   }
 
   chrome.runtime.onMessage.addListener((message, sender, reply) => {
-    if (message && message.type === 'cw2:arm') {
+    if (!message || !message.type) return;
+    if (message.type === 'cw2:arm') {
       arm(false);
       if (reply) reply({ ok: true, armed: true });
-    } else if (message && message.type === 'cw2:reset') {
+    } else if (message.type === 'cw2:reset') {
       arm(true);
       if (reply) reply({ ok: true, armed: true, reset: true });
-    } else if (message && message.type === 'cw2:is-armed') {
+    } else if (message.type === 'cw2:capture-current') {
+      /* Explicitly capture everything currently on the page. */
+      baseline.clear();
+      armed = true;
+      try { chrome.storage.session.set({ cw2_armed: true }); } catch (e) { /* noop */ }
+      capture();
+      if (reply) reply({ ok: true, captured: true });
+    } else if (message.type === 'cw2:is-armed') {
       if (reply) reply({ ok: true, armed });
     }
   });
 
-  /* Watch only for new turns / streamed text. */
+  /* Stay armed across in-site navigation (New chat). */
+  try {
+    chrome.storage.session.get('cw2_armed', (data) => {
+      if (data && data.cw2_armed) arm(false);
+    });
+  } catch (e) { /* noop */ }
+
   let timer = null;
   const observer = new MutationObserver(() => {
     clearTimeout(timer);

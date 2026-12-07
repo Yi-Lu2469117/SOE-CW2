@@ -2,59 +2,88 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>SOE-CW2 · Conversation Context Bridge</title>
 <style>
-  :root{--bg:#F4F8FF;--panel:rgba(255,255,255,.66);--line:rgba(99,130,220,.18);--text:#1E293B;--mute:#64748B;--acc:#4F6BED;--dim:rgba(79,107,237,.10);--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--blur:blur(20px) saturate(150%)}
+  :root{
+    --white:#FFFFFF;
+    --line:#E7ECF5;
+    --text:#1E293B;
+    --mute:#7A88A6;
+    --blue:#4F6BED;
+    --soft:#EAF0FF;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    --spring:cubic-bezier(.34,1.56,.64,1);
+  }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);
-    background:linear-gradient(160deg,#F8FBFF 0%,#EEF4FF 46%,#F9FCFF 100%);background-attachment:fixed;position:relative}
-  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-    background:radial-gradient(520px 420px at 8% 4%,rgba(124,155,255,.22),transparent 68%),
-      radial-gradient(620px 480px at 92% 16%,rgba(167,199,255,.28),transparent 70%),
-      radial-gradient(520px 500px at 78% 88%,rgba(79,107,237,.10),transparent 70%);}
-  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
-  header{border-bottom:1px solid var(--line);padding:16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-  .brand{font:600 13px var(--mono);color:var(--text)}
-  nav a{color:var(--mute);text-decoration:none;margin-left:18px;font:11px var(--mono)}
-  nav a:hover{color:var(--acc)}
-  .hero{padding:84px 0 60px}
-  h1{font-size:42px;line-height:1.16;letter-spacing:-.03em;font-weight:600;margin:0 0 16px;max-width:720px}
-  .lead{font-size:15px;color:var(--mute);max-width:640px;margin:0}
-  .cta{display:flex;gap:9px;flex-wrap:wrap;margin-top:28px}
-  .btn{display:inline-block;padding:10px 18px;border:1px solid rgba(255,255,255,.55);background:linear-gradient(135deg,#5B78F0,#4F6BED);color:#fff;
-    text-decoration:none;font:600 12px var(--mono);cursor:pointer;border-radius:999px;
-    box-shadow:0 6px 18px rgba(79,107,237,.28),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .15s}
-  .btn:hover{transform:translateY(-2px)}
-  .btn.secondary{background:rgba(255,255,255,.72);color:var(--acc);border:1px solid rgba(79,107,237,.22);
-    box-shadow:0 4px 14px rgba(79,107,237,.08);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
-  section{padding:46px 0;border-top:1px solid var(--line)}
-  h2{font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;color:var(--text)}
-  h2::before{content:"// ";color:var(--acc)}
-  .sub{color:var(--mute);font-size:12px;margin:0 0 22px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-  .card{background:var(--panel);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-    border:1px solid rgba(255,255,255,.9);border-radius:19px;padding:20px;box-shadow:0 10px 34px rgba(79,107,237,.10),inset 0 1px 0 rgba(255,255,255,.95)}
-  .card h3{margin:0 0 6px;font:600 13px var(--mono);color:var(--acc)}
+  body{margin:0;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--white)}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
+  .brand{font:600 13px var(--mono);letter-spacing:.02em}
+  .brand b{color:var(--blue)}
+  nav a{color:var(--mute);text-decoration:none;margin-left:18px;font:12px var(--mono);transition:color .2s}
+  nav a:hover{color:var(--blue)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 20px;border:1px solid var(--blue);border-radius:999px;
+    background:var(--blue);color:#fff;text-decoration:none;
+    font:600 12px var(--mono);cursor:pointer;
+    box-shadow:0 4px 14px rgba(79,107,237,.14);
+    transition:transform .18s var(--spring),box-shadow .2s,background .2s;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(79,107,237,.22)}
+  .btn:active{transform:scale(.92)}
+  .btn.light{background:#fff;color:var(--blue);border-color:#CFD9F5;box-shadow:none}
+  .btn.light:hover{background:var(--soft);border-color:var(--blue)}
+  .btn.large{padding:13px 24px;font-size:13px}
+
+  .hero{padding:76px 0 56px}
+  h1{font-size:44px;line-height:1.16;letter-spacing:-.035em;font-weight:650;margin:0 0 16px;max-width:720px}
+  h1 em{font-style:normal;color:var(--blue)}
+  .lead{font-size:16px;color:var(--mute);max-width:640px;margin:0}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .fade{opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
+
+  section{padding:44px 0;border-top:1px solid var(--line)}
+  h2{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px;color:var(--mute)}
+  .sub{font-size:13px;color:var(--mute);margin:0 0 22px}
+
+  .surface{
+    background:rgba(255,255,255,.82);
+    border:1px solid #E9EEFA;border-radius:18px;
+    box-shadow:0 6px 22px rgba(79,107,237,.05);
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+  }
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .card{padding:20px;transition:transform .2s var(--spring),border-color .2s}
+  .card:hover{transform:translateY(-3px)}
+  .card h3{margin:0 0 6px;font:600 13px var(--mono);color:var(--blue)}
   .card p{margin:0;font-size:12px;color:var(--mute)}
-  pre{background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:18px;padding:14px 16px;font:11px/1.7 var(--mono);overflow:auto}
+
   .steps{counter-reset:s;list-style:none;padding:0;margin:0}
-  .steps li{position:relative;padding:10px 0 10px 40px;border-bottom:1px solid var(--line);font-size:13px}
-  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:10px;width:24px;height:24px;border:1px solid rgba(79,107,237,.3);
-    background:var(--dim);border-radius:50%;display:grid;place-items:center;font:11px var(--mono);color:var(--acc)}
-  code{font:12px var(--mono);color:var(--acc)}
+  .steps li{position:relative;padding:10px 0 10px 42px;border-bottom:1px solid var(--line);font-size:13px}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:10px;width:25px;height:25px;border:1px solid #CFD9F5;
+    background:var(--soft);border-radius:50%;display:grid;place-items:center;font:11px var(--mono);color:var(--blue)}
+  code{font:12px var(--mono);color:var(--blue)}
+  pre{background:#FBFCFF;border:1px solid #E9EEFA;border-radius:12px;padding:14px 16px;font:12px/1.7 var(--mono);color:var(--mute);overflow:auto;margin-top:16px}
   table{width:100%;border-collapse:collapse;font-size:12px}
-  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
   th{color:var(--mute);font-weight:600}
-  footer{border-top:1px solid var(--line);padding:22px 0 44px;font:10px var(--mono);color:var(--mute)}
-  footer a{color:var(--acc);text-decoration:none}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;font:11px var(--mono);color:var(--mute)}
+  footer a{color:var(--blue);text-decoration:none}
+  @keyframes rise{to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">SOE-CW2 / Conversation Context Bridge</div>
+    <div class="brand"><b>SOE</b>·CW2 <span style="color:var(--mute)">/ conversation context bridge</span></div>
     <nav>
       <a href="#overview">Overview</a><a href="#architecture">Architecture</a>
       <a href="demo.html">Live demo</a><a href="#install">Install</a>
@@ -62,22 +91,22 @@
   </header>
 
   <div class="hero">
-    <h1>Connect a real chat page to an XML-backed conversation library.</h1>
-    <p class="lead">A Chrome extension observes conversation operations on the chat page and forwards them to a local bridge, which applies the same operations through the SOE-CW2 Python library and persists every record as validated XML.</p>
-    <div class="cta">
-      <a class="btn" href="https://raw.githubusercontent.com/Yi-Lu2469117/SOE-CW2/main/dist/soe-cw2-extension.zip">Download extension</a>
-      <a class="btn secondary" href="demo.html">Open the live demo</a>
+    <h1 class="fade" style="animation-delay:.05s">Connect a real chat page to an <em>XML-backed</em> conversation library.</h1>
+    <p class="lead fade" style="animation-delay:.12s">A Chrome extension observes conversation operations on the chat page and forwards them to a local bridge. The bridge applies the same operations through the SOE-CW2 Python library and saves every record as validated XML.</p>
+    <div class="cta fade" style="animation-delay:.18s">
+      <a class="btn large" href="dist/soe-cw2-extension.zip">↓ Download extension</a>
+      <a class="btn light large" href="demo.html">▶ Open the live demo</a>
     </div>
   </div>
 
   <section id="overview">
     <h2>What the prototype demonstrates</h2>
-    <p class="sub">The assignment requires a software library, not a web front end. The extension is a thin observation layer; the library remains the authoritative implementation.</p>
+    <p class="sub">The assignment asks for a software library, not a web front end. The extension is a thin observation layer; the library remains the authoritative implementation.</p>
     <div class="grid">
-      <div class="card"><h3>Real page operations</h3><p>A content script recognises new chat, rename, pin, delete, edit, regenerate, stop, share, feedback, search, upload and export controls, and tags each with its FR identifier.</p></div>
-      <div class="card"><h3>Real library calls</h3><p>The side panel calls a local HTTP bridge exposing a whitelist of ConversationLibrary methods. Nothing is simulated in JavaScript.</p></div>
-      <div class="card"><h3>XML persistence</h3><p>Conversations are stored as hashed, schema-validated XML files. Export writes the full collection as a single document.</p></div>
-      <div class="card"><h3>Concurrency evidence</h3><p>Separate scripts exercise multi-process access and large XML datasets up to the 10 GB test ceiling defined by the assignment.</p></div>
+      <div class="surface card"><h3>Real page operations</h3><p>A content script recognises new chat, rename, pin, delete, edit, regenerate, stop, share, feedback, search, upload and export, and tags each with its FR identifier.</p></div>
+      <div class="surface card"><h3>Real library calls</h3><p>The side panel calls a local HTTP bridge exposing a whitelist of ConversationLibrary methods. Nothing is simulated in JavaScript.</p></div>
+      <div class="surface card"><h3>XML persistence</h3><p>Conversations are stored as hashed, schema-validated XML. Export writes the full collection as a single document.</p></div>
+      <div class="surface card"><h3>Concurrency evidence</h3><p>Separate scripts exercise multi-process access and large datasets up to the 10 GB test ceiling defined by the assignment.</p></div>
     </div>
   </section>
 
@@ -123,7 +152,7 @@
     </table>
   </section>
 
-  <footer>SOE206TC Assessment 002 · AI assistance was used and is disclosed in the submitted report · <a href="https://github.com/Yi-Lu2469117/SOE-CW2">Source</a></footer>
+  <footer>SOE206TC Assessment 002 · AI assistance was used and is disclosed in the submitted report · <a href="https://github.com/Yi-Lu2469117/SOE-CW2">Source ↗</a></footer>
 </div>
 </body>
 </html>

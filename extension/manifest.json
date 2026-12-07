@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SOE-CW2",
-  "version": "1.3.0",
-  "description": "Captures the live DeepSeek conversation (questions and replies), XML blocks and actions, then exports everything as XML in one click.",
+  "version": "1.4.0",
+  "description": "Captures only the DeepSeek conversation started after you open the panel, with one clean bubble per message and one-click XML download.",
   "permissions": [
     "storage",
     "sidePanel",

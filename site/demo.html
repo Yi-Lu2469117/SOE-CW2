@@ -19,8 +19,8 @@
   /* sticky header: solid white so nothing bleeds through */
   header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
   .head-inner{max-width:1120px;margin:0 auto;padding:15px 32px;display:flex;justify-content:space-between;align-items:center;gap:20px}
-  .logo{display:flex;align-items:center;gap:9px;font:600 14px var(--mono);white-space:nowrap}
-  .logo .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#6C86F5,#4F6BED);color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 4px 12px rgba(79,107,237,.28)}
+  .logo{display:flex;align-items:center;gap:8px;font:600 14px var(--mono);white-space:nowrap}
+  .logo .mark{font:600 13px var(--mono);color:var(--blue);letter-spacing:-.06em}
   .logo b{color:var(--blue)}
   .nav{display:flex;align-items:center;gap:26px}
   .nav a{color:#5B6881;text-decoration:none;font:600 12px var(--mono);transition:color .2s;white-space:nowrap}
@@ -122,27 +122,27 @@
   .tile .k{font:9px var(--mono);color:var(--mute);margin-top:3px}
   .disclaimer{text-align:center;font:10px var(--mono);color:#A9B6D0;margin:18px 0 0}
 
-  /* FAQ */
-  .faq{max-width:660px;margin:0 auto}
-  .faq-item{margin-bottom:10px;border-radius:12px;overflow:hidden;transition:box-shadow .25s}
-  .faq-item.open{box-shadow:0 10px 26px rgba(79,107,237,.10)}
+  /* FAQ: flat rows separated by hairlines, no stacked cards */
+  .faq{max-width:680px;margin:0 auto;border-top:1px solid var(--line)}
+  .faq-item{border-bottom:1px solid var(--line)}
   .faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;
-    padding:15px 18px;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;
-    font:600 12px var(--mono)}
-  .faq-q .plus{color:var(--blue);font-size:17px;line-height:1;transition:transform .3s var(--spring)}
+    padding:20px 2px;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;
+    font:600 13px/1.5 var(--mono);transition:color .2s}
+  .faq-q:hover{color:var(--blue)}
+  .faq-q .plus{color:var(--blue);font-size:18px;line-height:1;transition:transform .3s var(--spring)}
   .faq-item.open .faq-q .plus{transform:rotate(45deg)}
   .faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s ease}
   .faq-item.open .faq-a{grid-template-rows:1fr}
   .faq-a>div{overflow:hidden}
-  .faq-a p{margin:0;padding:0 18px 16px;font:11px/1.75 var(--mono);color:var(--mute)}
+  .faq-a p{margin:0;padding:0 2px 20px;font:12px/1.8 var(--mono);color:var(--mute);max-width:620px}
 
-  /* bottom CTA */
-  .cta-band{background:linear-gradient(180deg,#F5F8FF,#EDF3FF);border-top:1px solid #E6EDFF;text-align:center;padding:58px 0 62px;margin-top:56px}
-  .cta-band h2{font-size:30px;letter-spacing:-.03em;font-weight:660;margin:0 0 8px}
-  .cta-band p{font:12px var(--mono);color:var(--mute);margin:0 0 24px}
-  .cta-band .fine{font:10px var(--mono);color:#A9B6D0;margin-top:16px}
-  footer{border-top:1px solid var(--line);padding:22px 0 40px;font:11px var(--mono);color:var(--mute);
-    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  /* bottom CTA: clean white with generous space */
+  .cta-band{border-top:1px solid var(--line);text-align:center;padding:80px 0 84px;margin-top:20px}
+  .cta-band h2{font-size:34px;letter-spacing:-.035em;font-weight:660;margin:0 0 12px}
+  .cta-band p{font:13px var(--mono);color:var(--mute);margin:0 0 28px}
+  .cta-band .fine{font:10px var(--mono);color:var(--mute);margin-top:20px;opacity:.7}
+  footer{border-top:1px solid var(--line);padding:24px 0 40px;font:11px var(--mono);color:var(--mute);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
   footer a{color:var(--blue);text-decoration:none}
 
   /* transient surprises */
@@ -171,7 +171,7 @@
 <div class="toasts" id="toasts"></div>
 <header>
   <div class="head-inner">
-    <div class="logo"><span class="mark">✦</span><span>SOE<b>·</b>CW2</span></div>
+    <div class="logo"><span class="mark">&lt;/&gt;</span><span>SOE<b>·</b>CW2</span></div>
     <nav class="nav">
       <a href="index.html">Overview</a>
       <a href="#why">Why</a>
@@ -253,10 +253,10 @@
     <div class="kicker">FAQ</div>
     <h2>Common questions</h2>
     <div class="faq">
-      <div class="glass faq-item"><button class="faq-q">Will my chats be uploaded?<span class="plus">+</span></button><div class="faq-a"><div><p>No. The bridge listens only on 127.0.0.1 and the library writes to a local directory. Nothing is sent to a server.</p></div></div></div>
-      <div class="glass faq-item"><button class="faq-q">Does it call an AI model?<span class="plus">+</span></button><div class="faq-a"><div><p>No. The library only stores content you provide. It has no network client and never invokes a model.</p></div></div></div>
-      <div class="glass faq-item"><button class="faq-q">What does the extension actually do?<span class="plus">+</span></button><div class="faq-a"><div><p>It observes page controls, tags each with a requirement ID and forwards it to the bridge. The Python library performs the real work.</p></div></div></div>
-      <div class="glass faq-item"><button class="faq-q">Can I export everything?<span class="plus">+</span></button><div class="faq-a"><div><p>Yes. export_collection writes the full collection as one XML file using an atomic hard-link, so it never overwrites an existing export.</p></div></div></div>
+      <div class="faq-item"><button class="faq-q">Will my chats be uploaded?<span class="plus">+</span></button><div class="faq-a"><div><p>No. The bridge listens only on 127.0.0.1 and the library writes to a local directory. Nothing is sent to a server.</p></div></div></div>
+      <div class="faq-item"><button class="faq-q">Does it call an AI model?<span class="plus">+</span></button><div class="faq-a"><div><p>No. The library only stores content you provide. It has no network client and never invokes a model.</p></div></div></div>
+      <div class="faq-item"><button class="faq-q">What does the extension actually do?<span class="plus">+</span></button><div class="faq-a"><div><p>It observes page controls, tags each with a requirement ID and forwards it to the bridge. The Python library performs the real work.</p></div></div></div>
+      <div class="faq-item"><button class="faq-q">Can I export everything?<span class="plus">+</span></button><div class="faq-a"><div><p>Yes. export_collection writes the full collection as one XML file using an atomic hard-link, so it never overwrites an existing export.</p></div></div></div>
     </div>
   </section>
 </div>

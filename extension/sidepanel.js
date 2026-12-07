@@ -1,16 +1,20 @@
+const chatListEl = document.getElementById('chat-list');
 const xmlListEl = document.getElementById('xml-list');
 const eventsEl = document.getElementById('events');
+const chatCountEl = document.getElementById('chat-count');
 const xmlCountEl = document.getElementById('xml-count');
 const actionCountEl = document.getElementById('action-count');
+const downloadCountEl = document.getElementById('download-count');
 const statusDot = document.getElementById('status-dot');
 const statusText = document.getElementById('status-text');
+const downloadAllBtn = document.getElementById('download-all');
 
+const seenChat = new Set();
 const seenXml = new Set();
-const seenAction = new Set();
 const pending = new Set();
 let first = true;
-let lastXmlCount = -1;
-let lastActionCount = -1;
+const lastCounts = { chat: -1, xml: -1, action: -1 };
+let snapshot = { chat: [], xml: [], actions: [] };
 
 /* Turn a captured DeepSeek label into a short, plain-English action name. */
 const ACTION_WORDS = [
@@ -62,8 +66,8 @@ function relativeTime(at) {
   return String(at || '').slice(11, 19);
 }
 
-function downloadText(text, filename) {
-  const blob = new Blob([text], { type: 'application/xml;charset=utf-8' });
+function downloadText(text, filename, mime) {
+  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -74,8 +78,8 @@ function downloadText(text, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function safeName(root) {
-  return String(root || 'document').replace(/[^A-Za-z0-9_.-]/g, '_');
+function safeName(value) {
+  return String(value || 'document').replace(/[^A-Za-z0-9_.-]/g, '_');
 }
 
 function bump(el) {
@@ -84,30 +88,52 @@ function bump(el) {
   el.classList.add('bump');
 }
 
+function setCount(el, key, n) {
+  if (el.textContent !== String(n)) {
+    el.textContent = String(n);
+    if (lastCounts[key] >= 0) bump(el);
+  }
+  lastCounts[key] = n;
+}
+
 async function render() {
-  const [xmlRes, eventsRes] = await Promise.all([
+  const [chatRes, xmlRes, eventsRes] = await Promise.all([
+    chrome.runtime.sendMessage({ type: 'cw2:get-messages' }),
     chrome.runtime.sendMessage({ type: 'cw2:get-xml' }),
     chrome.runtime.sendMessage({ type: 'cw2:get-events' })
   ]);
+  const chat = (chatRes && chatRes.items) || [];
   const xmls = (xmlRes && xmlRes.items) || [];
   const actions = (eventsRes && eventsRes.events) || [];
+  snapshot = { chat, xml: xmls, actions };
 
-  /* status */
-  const active = xmls.length > 0 || actions.length > 0;
+  const active = chat.length + xmls.length + actions.length > 0;
   statusText.textContent = active ? 'Capturing live' : 'Watching DeepSeek';
   statusDot.style.background = active ? '#4F6BED' : '#10B981';
 
-  /* counts */
-  if (xmlCountEl.textContent !== String(xmls.length)) {
-    xmlCountEl.textContent = String(xmls.length);
-    if (lastXmlCount >= 0) bump(xmlCountEl);
+  setCount(chatCountEl, 'chat', chat.length);
+  setCount(xmlCountEl, 'xml', xmls.length);
+  setCount(actionCountEl, 'action', actions.length);
+  const total = chat.length + xmls.length + actions.length;
+  downloadCountEl.textContent = '(' + total + (total === 1 ? ' item)' : ' items)');
+  downloadAllBtn.disabled = total === 0;
+  downloadAllBtn.style.opacity = total === 0 ? '.55' : '1';
+
+  /* conversation bubbles (chronological) */
+  if (!chat.length) {
+    chatListEl.innerHTML = '<div class="empty"><span class="spark">◇</span><b>No conversation yet</b><span>Ask something on DeepSeek — your message and the reply show up here live.</span></div>';
+  } else {
+    chatListEl.innerHTML = chat.map((m) => {
+      const isNew = !seenChat.has(m.id) && !first;
+      seenChat.add(m.id);
+      const role = m.role === 'user' ? 'user' : 'assistant';
+      return '<div class="msg ' + role + (isNew ? ' enter' : '') + '">' +
+        '<span class="msg-role">' + (role === 'user' ? 'You' : 'AI') + '</span>' +
+        '<div class="msg-text">' + escapeHtml(m.text) + '</div>' +
+      '</div>';
+    }).join('');
+    chatListEl.scrollTop = chatListEl.scrollHeight;
   }
-  lastXmlCount = xmls.length;
-  if (actionCountEl.textContent !== String(actions.length)) {
-    actionCountEl.textContent = String(actions.length);
-    if (lastActionCount >= 0) bump(actionCountEl);
-  }
-  lastActionCount = actions.length;
 
   /* XML cards */
   if (!xmls.length) {
@@ -135,18 +161,17 @@ async function render() {
     }).join('');
   }
 
-  /* action rows */
+  /* actions */
   if (!actions.length) {
     eventsEl.innerHTML = '<div class="empty small"><span>Nothing yet — try uploading a file or deleting a chat on DeepSeek.</span></div>';
   } else {
-    eventsEl.innerHTML = actions.slice().reverse().map((e) => {
-      seenAction.add(e.id);
-      return '<div class="event">' +
+    eventsEl.innerHTML = actions.slice().reverse().map((e) =>
+      '<div class="event">' +
         '<span class="mark"></span>' +
         '<span class="label">' + escapeHtml(friendlyAction(e.label)) + '</span>' +
         '<span class="time">' + escapeHtml(relativeTime(e.at)) + '</span>' +
-      '</div>';
-    }).join('');
+      '</div>'
+    ).join('');
   }
 
   first = false;
@@ -174,7 +199,7 @@ xmlListEl.addEventListener('click', async (event) => {
   const item = ((response && response.items) || []).find((entry) => entry.id === id);
   if (!item) return;
   if (dl) {
-    downloadText(item.text, safeName(item.root) + '-' + id.slice(0, 8) + '.xml');
+    downloadText(item.text, safeName(item.root) + '-' + id.slice(0, 8) + '.xml', 'application/xml;charset=utf-8');
     flashButton(dl, 'dl-' + id, 'Downloaded');
   } else {
     try { await navigator.clipboard.writeText(item.text); } catch (e) { /* clipboard may be restricted */ }
@@ -182,15 +207,58 @@ xmlListEl.addEventListener('click', async (event) => {
   }
 });
 
+/* Download everything as one structured XML file. */
+function buildExportXml() {
+  const esc = (v) => String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  const lines = [];
+  lines.push('<?xml version="1.0" encoding="UTF-8"?>');
+  lines.push('<capture exported="' + esc(new Date().toISOString()) + '" source="chat.deepseek.com">');
+  lines.push('  <conversation count="' + snapshot.chat.length + '">');
+  snapshot.chat.forEach((m) => {
+    lines.push('    <message role="' + esc(m.role) + '" at="' + esc(m.at) + '">' + esc(m.text) + '</message>');
+  });
+  lines.push('  </conversation>');
+  lines.push('  <xml_blocks count="' + snapshot.xml.length + '">');
+  snapshot.xml.forEach((x) => {
+    lines.push('    <block root="' + esc(x.root) + '" at="' + esc(x.at) + '"><![CDATA[' + x.text + ']]></block>');
+  });
+  lines.push('  </xml_blocks>');
+  lines.push('  <actions count="' + snapshot.actions.length + '">');
+  snapshot.actions.forEach((a) => {
+    lines.push('    <action at="' + esc(a.at) + '">' + esc(friendlyAction(a.label)) + '</action>');
+  });
+  lines.push('  </actions>');
+  lines.push('</capture>');
+  return lines.join('\n');
+}
+
+downloadAllBtn.addEventListener('click', () => {
+  const total = snapshot.chat.length + snapshot.xml.length + snapshot.actions.length;
+  if (!total) return;
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  downloadText(buildExportXml(), 'soe-cw2-capture-' + stamp + '.xml', 'application/xml;charset=utf-8');
+  downloadAllBtn.classList.add('done');
+  downloadAllBtn.firstChild.textContent = '✓ Downloaded ';
+  setTimeout(() => {
+    downloadAllBtn.classList.remove('done');
+    downloadAllBtn.firstChild.textContent = '↓ Download all captured ';
+  }, 1800);
+});
+
+document.getElementById('clear-chat').addEventListener('click', async () => {
+  await chrome.runtime.sendMessage({ type: 'cw2:clear-messages' });
+  seenChat.clear();
+  render();
+});
 document.getElementById('clear-xml').addEventListener('click', async () => {
   await chrome.runtime.sendMessage({ type: 'cw2:clear-xml' });
   seenXml.clear();
   render();
 });
-
 document.getElementById('clear-actions').addEventListener('click', async () => {
   await chrome.runtime.sendMessage({ type: 'cw2:clear-events' });
-  seenAction.clear();
   render();
 });
 

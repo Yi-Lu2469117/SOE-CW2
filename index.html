@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOE-CW2 · Conversation Context Bridge</title>
+<style>
+  :root{--ink:#111;--mute:#888;--line:#e7e7e7;--soft:#f8f8f8}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:14px/1.7 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--line);padding:16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .brand{font-weight:700;letter-spacing:-.02em}
+  nav a{color:var(--mute);text-decoration:none;margin-left:18px;font-size:12px}
+  nav a:hover{color:var(--ink)}
+  .hero{padding:84px 0 60px}
+  h1{font-size:42px;line-height:1.16;letter-spacing:-.03em;font-weight:600;margin:0 0 16px;max-width:720px}
+  .lead{font-size:15px;color:var(--mute);max-width:640px;margin:0}
+  .cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-block;padding:9px 16px;border:1px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;font-size:12px;cursor:pointer;border-radius:2px;transition:transform .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn.secondary:hover{border-color:var(--ink)}
+  section{padding:48px 0;border-top:1px solid var(--line)}
+  h2{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+  .sub{color:var(--mute);font-size:12px;margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+  .card{background:#fff;padding:20px}
+  .card h3{margin:0 0 6px;font-size:13px;font-weight:600}
+  .card p{margin:0;font-size:12px;color:var(--mute)}
+  pre{background:var(--soft);border:1px solid var(--line);padding:14px 16px;font:11px/1.7 ui-monospace,Menlo,monospace;overflow:auto}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{position:relative;padding:10px 0 10px 40px;border-bottom:1px solid var(--line);font-size:13px}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:10px;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font:11px ui-monospace,Menlo,monospace;color:var(--mute)}
+  code{font:12px ui-monospace,Menlo,monospace}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--mute);font-weight:600}
+  footer{border-top:1px solid var(--line);padding:22px 0 44px;font-size:11px;color:var(--mute)}
+  footer a{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">SOE-CW2 / Conversation Context Bridge</div>
+    <nav>
+      <a href="#overview">Overview</a><a href="#architecture">Architecture</a>
+      <a href="demo.html">Live demo</a><a href="#install">Install</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Connect a real chat page to an XML-backed conversation library.</h1>
+    <p class="lead">A Chrome extension observes conversation operations on the chat page and forwards them to a local bridge, which applies the same operations through the SOE-CW2 Python library and persists every record as validated XML.</p>
+    <div class="cta">
+      <a class="btn" href="dist/soe-cw2-extension.zip">Download extension</a>
+      <a class="btn secondary" href="demo.html">Open the live demo</a>
+    </div>
+  </div>
+
+  <section id="overview">
+    <h2>What the prototype demonstrates</h2>
+    <p class="sub">The assignment requires a software library, not a web front end. The extension is a thin observation layer; the library remains the authoritative implementation.</p>
+    <div class="grid">
+      <div class="card"><h3>Real page operations</h3><p>A content script recognises new chat, rename, pin, delete, edit, regenerate, stop, share, feedback, search, upload and export controls, and tags each with its FR identifier.</p></div>
+      <div class="card"><h3>Real library calls</h3><p>The side panel calls a local HTTP bridge exposing a whitelist of ConversationLibrary methods. Nothing is simulated in JavaScript.</p></div>
+      <div class="card"><h3>XML persistence</h3><p>Conversations are stored as hashed, schema-validated XML files. Export writes the full collection as a single document.</p></div>
+      <div class="card"><h3>Concurrency evidence</h3><p>Separate scripts exercise multi-process access and large XML datasets up to the 10 GB test ceiling defined by the assignment.</p></div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <h2>How the pieces fit together</h2>
+    <p class="sub">Only the local machine can reach the bridge. No account data is requested and nothing is uploaded.</p>
+    <pre>chat page  --click-->  content.js  --FR tag-->  service worker  --storage-->  side panel
+                                                                          |
+                                                                          v
+                                                    127.0.0.1:8787 bridge/server.py
+                                                                          |
+                                                                          v
+                                             ConversationLibrary -&gt; XMLRepository -&gt; XML files
+                                                                          |
+                                                                          v
+                                                       trigram search index + export</pre>
+  </section>
+
+  <section id="install">
+    <h2>Install and run</h2>
+    <ol class="steps">
+      <li>Download the extension archive and unzip it.</li>
+      <li>Open <code>chrome://extensions</code>, enable Developer mode, choose <strong>Load unpacked</strong> and select the unzipped folder.</li>
+      <li>Install the dependency with <code>pip install -e .</code>, then start the bridge with <code>python bridge/server.py</code>.</li>
+      <li>Open the chat page, click the extension icon and use <strong>Run end-to-end demo</strong>.</li>
+      <li>Perform ordinary actions on the chat page; captured operations appear with their FR identifier.</li>
+    </ol>
+    <h2 style="margin-top:26px">Verification</h2>
+    <p class="sub"><code>python experiments/concurrency_test.py --processes 8 --ops 100</code> for multi-process verification; <code>python experiments/scale_test.py --target-bytes 10737418240</code> for the full 10 GB dataset.</p>
+  </section>
+
+  <section>
+    <h2>Documentation map</h2>
+    <table>
+      <thead><tr><th>Document</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>docs/public-api.md</code></td><td>Public method inventory, FR01–FR12</td></tr>
+        <tr><td><code>docs/fr_traceability_matrix.md</code></td><td>Page operation to requirement mapping</td></tr>
+        <tr><td><code>docs/literature_review_outline.md</code></td><td>Structure and candidate sources for the literature review</td></tr>
+        <tr><td><code>docs/deployment-and-errors.md</code></td><td>Deployment limits and error semantics</td></tr>
+        <tr><td><code>experiments/README.md</code></td><td>How to reproduce correctness and performance results</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>SOE206TC Assessment 002 · AI assistance was used and is disclosed in the submitted report · <a href="https://github.com/Yi-Lu2469117/SOE-CW2">Source</a></footer>
+</div>
+</body>
+</html>

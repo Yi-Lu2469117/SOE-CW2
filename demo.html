@@ -13,24 +13,16 @@
     --blur:blur(18px) saturate(160%);
   }
   *{box-sizing:border-box}
-  body{
-    margin:0;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    color:var(--text);background:#fff;
-  }
+  body{margin:0;font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:#fff}
   .wrap{max-width:1120px;margin:0 auto;padding:0 32px}
 
   /* sticky glass header */
-  header{
-    position:sticky;top:0;z-index:20;
-    background:rgba(255,255,255,.72);
-    backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-    border-bottom:1px solid rgba(231,236,245,.9);
-  }
-  .head-inner{max-width:1120px;margin:0 auto;padding:18px 32px;display:flex;justify-content:space-between;align-items:center}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.72);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-bottom:1px solid rgba(231,236,245,.9)}
+  .head-inner{max-width:1120px;margin:0 auto;padding:16px 32px;display:flex;justify-content:space-between;align-items:center}
   .logo{display:flex;align-items:center;gap:9px;font:600 14px var(--mono)}
   .logo .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#6C86F5,#4F6BED);color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 4px 12px rgba(79,107,237,.28)}
   .logo b{color:var(--blue)}
-  .nav{display:flex;align-items:center;gap:26px}
+  .nav{display:flex;align-items:center;gap:24px}
   .nav a{color:var(--mute);text-decoration:none;font:12px var(--mono);transition:color .2s}
   .nav a:hover{color:var(--blue)}
   .btn{
@@ -43,42 +35,56 @@
   .btn:active{transform:scale(.94)}
   .btn.ghost{background:rgba(255,255,255,.78);color:var(--blue);border:1px solid #D6DFF6;box-shadow:none;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
   .btn.ghost:hover{background:#fff;border-color:var(--blue)}
+  .btn.large{padding:13px 26px;font-size:13px}
 
-  .hero{text-align:center;padding:66px 0 0}
+  /* centered hero */
+  .hero{text-align:center;padding:64px 0 44px}
   .badge{display:inline-block;padding:5px 12px;border:1px solid #DFE7FA;border-radius:999px;background:rgba(234,240,255,.7);color:var(--blue);font:600 10px var(--mono)}
   .badge::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--blue);margin-right:7px;vertical-align:1px;animation:pulseDot 1.6s ease-in-out infinite}
-  @keyframes pulseDot{50%{opacity:.35;transform:scale(.7)}}
   h1{font-size:46px;line-height:1.16;letter-spacing:-.04em;font-weight:680;margin:20px 0 14px}
   h1 em{font-style:normal;color:var(--blue)}
   .lead{font-size:14px;color:var(--mute);max-width:560px;margin:0 auto}
   .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 
-  .live-section{padding:60px 0 0}
-  .kicker{text-align:center;font:600 10px var(--mono);letter-spacing:.14em;color:var(--blue);text-transform:uppercase}
-  .live-section h2{text-align:center;font-size:30px;letter-spacing:-.03em;font-weight:660;margin:10px 0 8px}
-  .live-section .sub{text-align:center;color:var(--mute);font-size:13px;margin:0 auto 30px;max-width:560px}
+  /* three numbers */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:8px 0 44px}
+  .stat{text-align:center}
+  .stat .n{font:600 38px var(--mono);color:var(--blue);line-height:1.1}
+  .stat .l{font:11px var(--mono);color:var(--mute);margin-top:4px}
 
-  /* glass cards */
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  @media(max-width:860px){.cards{grid-template-columns:1fr}.wrap{padding:0 22px}.head-inner{padding:16px 22px}h1{font-size:34px}.nav a{display:none}}
-  .card{
-    position:relative;overflow:hidden;
-    background:rgba(255,255,255,.72);
+  /* section headings */
+  .block{padding:56px 0}
+  .kicker{text-align:center;font:600 10px var(--mono);letter-spacing:.14em;color:var(--blue);text-transform:uppercase}
+  .block h2{text-align:center;font-size:30px;letter-spacing:-.03em;font-weight:660;margin:10px 0 8px}
+  .block .sub{text-align:center;color:var(--mute);font-size:13px;margin:0 auto 30px;max-width:560px}
+
+  /* why it works — glass cards */
+  .why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .glass{
+    position:relative;overflow:hidden;background:rgba(255,255,255,.72);
     backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
     border:1px solid rgba(255,255,255,.92);
-    box-shadow:0 14px 40px rgba(60,90,170,.09),inset 0 1px 0 rgba(255,255,255,.95);
-    border-radius:18px;padding:20px;min-width:0;
+    box-shadow:0 12px 34px rgba(60,90,170,.07),inset 0 1px 0 rgba(255,255,255,.95);
+    border-radius:16px;
   }
-  .card::before{
-    content:"";position:absolute;top:0;left:0;right:0;height:130px;pointer-events:none;
-    background:radial-gradient(420px 130px at 12% -40%,rgba(124,155,255,.16),transparent 70%);
-  }
+  .why-card{padding:20px;transition:transform .25s var(--spring),box-shadow .25s}
+  .why-card:hover{transform:translateY(-5px);box-shadow:0 20px 44px rgba(79,107,237,.14),inset 0 1px 0 rgba(255,255,255,.95)}
+  .why-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#EEF3FF,#DDE7FF);color:var(--blue);
+    display:grid;place-items:center;font-size:16px;margin-bottom:14px;transition:transform .35s var(--spring)}
+  .why-card:hover .why-icon{transform:rotate(-10deg) scale(1.14)}
+  .why-card h3{font:600 13px var(--mono);margin:0 0 7px}
+  .why-card p{font:11px/1.7 var(--mono);color:var(--mute);margin:0}
+
+  /* try-it-live */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{padding:20px;min-width:0;transition:transform .25s ease}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:130px;pointer-events:none;
+    background:radial-gradient(420px 130px at 12% -40%,rgba(124,155,255,.16),transparent 70%)}
   .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;position:relative}
   .card-head .title{display:flex;align-items:center;gap:9px;font:600 12px var(--mono)}
   .card-head .idx{width:21px;height:21px;border-radius:6px;background:linear-gradient(135deg,#6C86F5,#4F6BED);color:#fff;display:grid;place-items:center;font-size:10px;box-shadow:0 3px 8px rgba(79,107,237,.26)}
   .card-head .tag{font:600 9px var(--mono);color:var(--blue);border:1px solid #DFE7FA;background:rgba(234,240,255,.8);padding:3px 8px;border-radius:999px;letter-spacing:.05em}
   .card-desc{font:11px var(--mono);color:var(--mute);margin:0 0 14px;position:relative}
-
   .pills{display:flex;flex-wrap:wrap;gap:7px;min-height:170px;align-content:flex-start;position:relative}
   .pill{
     position:relative;overflow:hidden;padding:9px 14px;border:1px solid rgba(220,229,247,.95);border-radius:999px;
@@ -93,13 +99,11 @@
   .pill:active{transform:scale(.9)}
   .pill.pop{animation:pop .42s var(--spring)}
   @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.13)}100%{transform:scale(1)}}
-
   .card-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed rgba(231,236,245,.95);position:relative}
   .mini{padding:7px 11px;border:1px solid #DFE7FA;border-radius:8px;background:rgba(234,240,255,.8);color:var(--blue);
     font:600 10px var(--mono);cursor:pointer;transition:transform .18s var(--spring)}
   .mini:hover{transform:translateY(-1px)}
   .hint{font:10px var(--mono);color:var(--mute);margin-left:auto}
-
   .status{font:10px var(--mono);color:var(--mute);min-height:16px;margin-bottom:10px;position:relative}
   .status b{color:var(--blue)}
   .xml{background:rgba(251,252,255,.9);border:1px solid rgba(231,236,245,.95);border-radius:10px;padding:12px 13px;
@@ -109,7 +113,6 @@
   .xml b{color:var(--blue)}
   .xml .cm{color:#A9B6D0}
   .cursor{display:inline-block;width:6px;height:11px;background:var(--blue);vertical-align:-2px;animation:blink .7s steps(1) infinite}
-
   .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;position:relative}
   .tile{background:rgba(255,255,255,.75);border:1px solid rgba(231,236,245,.95);border-radius:9px;padding:9px 8px;text-align:center;transition:transform .25s var(--spring),box-shadow .25s}
   .tile.bump{transform:translateY(-4px) scale(1.04);box-shadow:0 8px 18px rgba(79,107,237,.16)}
@@ -117,40 +120,49 @@
   .tile .k{font:9px var(--mono);color:var(--mute);margin-top:3px}
   .disclaimer{text-align:center;font:10px var(--mono);color:#A9B6D0;margin:18px 0 0}
 
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid var(--line);padding:44px 0 20px;margin-top:56px}
-  .stat{text-align:center}
-  .stat .n{font:600 38px var(--mono);color:var(--blue);line-height:1.1}
-  .stat .l{font:11px var(--mono);color:var(--mute);margin-top:6px}
+  /* FAQ */
+  .faq{max-width:660px;margin:0 auto}
+  .faq-item{margin-bottom:10px;border-radius:12px;overflow:hidden;transition:box-shadow .25s}
+  .faq-item.open{box-shadow:0 10px 26px rgba(79,107,237,.10)}
+  .faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:15px 18px;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;
+    font:600 12px var(--mono)}
+  .faq-q .plus{color:var(--blue);font-size:17px;line-height:1;transition:transform .3s var(--spring)}
+  .faq-item.open .faq-q .plus{transform:rotate(45deg)}
+  .faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s ease}
+  .faq-item.open .faq-a{grid-template-rows:1fr}
+  .faq-a>div{overflow:hidden}
+  .faq-a p{margin:0;padding:0 18px 16px;font:11px/1.75 var(--mono);color:var(--mute)}
+
+  /* bottom CTA */
+  .cta-band{background:linear-gradient(180deg,#F5F8FF,#EDF3FF);border-top:1px solid #E6EDFF;text-align:center;padding:58px 0 62px;margin-top:56px}
+  .cta-band h2{font-size:30px;letter-spacing:-.03em;font-weight:660;margin:0 0 8px}
+  .cta-band p{font:12px var(--mono);color:var(--mute);margin:0 0 24px}
+  .cta-band .fine{font:10px var(--mono);color:#A9B6D0;margin-top:16px}
   footer{border-top:1px solid var(--line);padding:22px 0 40px;font:11px var(--mono);color:var(--mute);
     display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   footer a{color:var(--blue);text-decoration:none}
 
-  /* --- surprise effects (transient, no layout cost) --- */
+  /* transient surprises */
   .toasts{position:fixed;top:76px;right:20px;z-index:60;display:flex;flex-direction:column;gap:8px}
-  .toast{
-    background:rgba(255,255,255,.9);border:1px solid rgba(207,217,245,.95);color:var(--blue);
-    backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-    padding:9px 15px;border-radius:999px;font:11px var(--mono);
-    box-shadow:0 8px 24px rgba(79,107,237,.14);
-    animation:toastIn .38s var(--spring),toastOut .35s ease 2.1s forwards;
-  }
-  .fly{
-    position:fixed;z-index:80;pointer-events:none;
-    background:linear-gradient(135deg,#6C86F5,#4F6BED);color:#fff;border-radius:999px;
-    padding:5px 10px;font:700 10px var(--mono);
-    box-shadow:0 8px 20px rgba(79,107,237,.4);
-  }
-  .combo{
-    position:fixed;z-index:81;pointer-events:none;color:var(--blue);
-    background:rgba(255,255,255,.94);border:1px solid #CFD9F5;border-radius:999px;
-    padding:4px 10px;font:700 11px var(--mono);box-shadow:0 6px 18px rgba(79,107,237,.18);
-  }
+  .toast{background:rgba(255,255,255,.9);border:1px solid rgba(207,217,245,.95);color:var(--blue);
+    backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);padding:9px 15px;border-radius:999px;
+    font:11px var(--mono);box-shadow:0 8px 24px rgba(79,107,237,.14);
+    animation:toastIn .38s var(--spring),toastOut .35s ease 2.1s forwards}
+  .fly{position:fixed;z-index:80;pointer-events:none;background:linear-gradient(135deg,#6C86F5,#4F6BED);color:#fff;
+    border-radius:999px;padding:5px 10px;font:700 10px var(--mono);box-shadow:0 8px 20px rgba(79,107,237,.4)}
+  .combo{position:fixed;z-index:81;pointer-events:none;color:var(--blue);background:rgba(255,255,255,.94);
+    border:1px solid #CFD9F5;border-radius:999px;padding:4px 10px;font:700 11px var(--mono);box-shadow:0 6px 18px rgba(79,107,237,.18)}
   .confetti{position:fixed;width:6px;height:6px;border-radius:2px;z-index:82;pointer-events:none;background:var(--blue)}
   @keyframes toastIn{from{opacity:0;transform:translateX(24px) scale(.9)}to{opacity:1;transform:none}}
   @keyframes toastOut{to{opacity:0;transform:translateX(24px)}}
+  @keyframes pulseDot{50%{opacity:.35;transform:scale(.7)}}
   @keyframes blink{50%{opacity:0}}
   @keyframes rise{to{opacity:1;transform:none}}
   .fade{opacity:0;transform:translateY(8px);animation:rise .5s ease forwards}
+  @media(max-width:860px){.why-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:700px){.cards{grid-template-columns:1fr}.wrap{padding:0 22px}.head-inner{padding:14px 22px}h1{font-size:34px}.nav a{display:none}}
+  @media(max-width:520px){.why-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -160,8 +172,9 @@
     <div class="logo"><span class="mark">✦</span><span>SOE<b>·</b>CW2</span></div>
     <nav class="nav">
       <a href="index.html">Overview</a>
-      <a href="index.html#install">Install</a>
-      <a href="https://github.com/Yi-Lu2469117/SOE-CW2">GitHub</a>
+      <a href="#why">Why</a>
+      <a href="#try">Demo</a>
+      <a href="#faq">FAQ</a>
       <a class="btn" href="dist/soe-cw2-extension.zip">Download ZIP ↓</a>
     </nav>
   </div>
@@ -173,18 +186,35 @@
     <h1 class="fade" style="animation-delay:.08s">See a click become <em>an XML file.</em></h1>
     <p class="lead fade" style="animation-delay:.14s">A Chrome extension observes conversation operations on the chat page and forwards them to a local bridge. Every record is written as validated XML — nothing leaves your machine.</p>
     <div class="cta fade" style="animation-delay:.2s">
-      <a class="btn" href="dist/soe-cw2-extension.zip">Download extension ↓</a>
-      <a class="btn ghost" href="#try">Try it live →</a>
+      <a class="btn large" href="dist/soe-cw2-extension.zip">Download extension ↓</a>
+      <a class="btn ghost large" href="#try">Try it live →</a>
     </div>
   </div>
 
-  <div class="live-section" id="try">
+  <div class="stats">
+    <div class="stat"><div class="n">0</div><div class="l">cloud calls</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">bytes uploaded</div></div>
+    <div class="stat"><div class="n">∞</div><div class="l">local operations</div></div>
+  </div>
+
+  <section class="block" id="why">
+    <div class="kicker">Why it works</div>
+    <h2>Four layers, fully explainable</h2>
+    <p class="sub">Nothing is hidden behind a service. Every operation is observable, testable and reproducible on your own machine.</p>
+    <div class="why-grid">
+      <div class="glass why-card"><div class="why-icon">⑂</div><h3>Message tree</h3><p>Every conversation is a tree of message nodes. Edits and regenerations keep sibling versions instead of overwriting.</p></div>
+      <div class="glass why-card"><div class="why-icon">◈</div><h3>Crash-safe writes</h3><p>A write-ahead journal and a commit marker decide the outcome. Recovery finishes any interrupted transaction.</p></div>
+      <div class="glass why-card"><div class="why-icon">⌕</div><h3>Trigram search</h3><p>A three-character inverted index with external merge sort, and a full scan fallback when the index is unavailable.</p></div>
+      <div class="glass why-card"><div class="why-icon">⇪</div><h3>Local sharing</h3><p>Selective snapshots and atomic exports. No hosted link, no account, no data leaving the machine.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="try">
     <div class="kicker">Try it live</div>
     <h2>Hands-on demo</h2>
     <p class="sub">Click a control on the left. The pipeline and the XML file update on the right — try keyboard shortcuts 1 to 8.</p>
-
     <div class="cards">
-      <div class="card">
+      <div class="glass card">
         <div class="card-head"><div class="title"><span class="idx">1</span>Page operation</div><span class="tag">8 ACTIONS</span></div>
         <p class="card-desc">Pick any control. Watch it travel to the file.</p>
         <div class="pills" id="actions">
@@ -197,13 +227,10 @@
           <button class="pill" data-op="share">Share</button>
           <button class="pill" data-op="export">Export</button>
         </div>
-        <div class="card-foot">
-          <button class="mini" id="resetBtn">↺ Reset</button>
-          <span class="hint" id="hint">click a pill to begin →</span>
-        </div>
+        <div class="card-foot"><button class="mini" id="resetBtn">↺ Reset</button><span class="hint" id="hint">click a pill to begin →</span></div>
       </div>
 
-      <div class="card" id="outCard">
+      <div class="glass card" id="outCard">
         <div class="card-head"><div class="title"><span class="idx">2</span>XML result</div><span class="tag" id="liveTag">LOCAL WRITE</span></div>
         <p class="card-desc">The captured operation, its FR tag, the bridge call and the persisted file.</p>
         <div class="status" id="status">Waiting for an operation…</div>
@@ -217,19 +244,33 @@
       </div>
     </div>
     <p class="disclaimer">Runs locally in the browser for illustration. The shipped extension calls the real Python library through a local bridge.</p>
-  </div>
+  </section>
 
-  <div class="stats">
-    <div class="stat"><div class="n">0</div><div class="l">cloud calls</div></div>
-    <div class="stat"><div class="n">0</div><div class="l">bytes uploaded</div></div>
-    <div class="stat"><div class="n">∞</div><div class="l">local operations</div></div>
-  </div>
-
-  <footer>
-    <span>SOE206TC Assessment 002 · AI assistance disclosed in the report</span>
-    <span><a href="index.html">Overview →</a> &nbsp;·&nbsp; <a href="https://github.com/Yi-Lu2469117/SOE-CW2">Source ↗</a></span>
-  </footer>
+  <section class="block" id="faq">
+    <div class="kicker">FAQ</div>
+    <h2>Common questions</h2>
+    <div class="faq">
+      <div class="glass faq-item"><button class="faq-q">Will my chats be uploaded?<span class="plus">+</span></button><div class="faq-a"><div><p>No. The bridge listens only on 127.0.0.1 and the library writes to a local directory. Nothing is sent to a server.</p></div></div></div>
+      <div class="glass faq-item"><button class="faq-q">Does it call an AI model?<span class="plus">+</span></button><div class="faq-a"><div><p>No. The library only stores content you provide. It has no network client and never invokes a model.</p></div></div></div>
+      <div class="glass faq-item"><button class="faq-q">What does the extension actually do?<span class="plus">+</span></button><div class="faq-a"><div><p>It observes page controls, tags each with a requirement ID and forwards it to the bridge. The Python library performs the real work.</p></div></div></div>
+      <div class="glass faq-item"><button class="faq-q">Can I export everything?<span class="plus">+</span></button><div class="faq-a"><div><p>Yes. export_collection writes the full collection as one XML file using an atomic hard-link, so it never overwrites an existing export.</p></div></div></div>
+    </div>
+  </section>
 </div>
+
+<div class="cta-band">
+  <div class="wrap">
+    <h2>Open source. Free. Ready to use.</h2>
+    <p>Download the ZIP, unzip it, and load the folder in Chrome.</p>
+    <a class="btn large" href="dist/soe-cw2-extension.zip">Download extension ↓</a>
+    <div class="fine">100% local · no API key · MIT licensed</div>
+  </div>
+</div>
+
+<footer class="wrap">
+  <span>SOE206TC Assessment 002 · AI assistance disclosed in the report</span>
+  <span><a href="index.html">Overview →</a> &nbsp;·&nbsp; <a href="https://github.com/Yi-Lu2469117/SOE-CW2">Source ↗</a></span>
+</footer>
 
 <script>
   const OPS={
@@ -242,10 +283,7 @@
     share:{fr:'FR09',method:'create_share',note:'a local snapshot was copied'},
     export:{fr:'FR12',method:'export_collection',note:'one XML file was published atomically'}
   };
-  const PRAISE=[
-    'nice — committed cleanly','that one landed','XML looks good','another node in the tree',
-    'saved, no cloud involved','bridge says: done','tidy little commit','file written ✓'
-  ];
+  const PRAISE=['nice — committed cleanly','that one landed','XML looks good','another node in the tree','saved, no cloud involved','bridge says: done','tidy little commit','file written ✓'];
   const $=s=>document.querySelector(s);
   const pills=[...document.querySelectorAll('.pill')];
   const tiles=[...document.querySelectorAll('.tile')];
@@ -261,51 +299,38 @@
       state.messages.map((m,i)=>'    <message id="m'+(i+1)+'" role="'+m.role+'">'+m.text+'</message>').join('\n')+
       (state.messages.length?'\n':'')+'  </messages>\n</conversation>\n<!-- '+hashPath(id)+' -->';
   }
-  function roll(el,to){
-    const from=parseInt(el.textContent)||0;if(from===to)return;
-    const start=performance.now();
-    const step=n=>{const p=Math.min(1,(n-start)/440);const eased=1-Math.pow(1-p,3);
-      el.textContent=Math.round(from+(to-from)*eased);if(p<1)requestAnimationFrame(step)};
-    requestAnimationFrame(step);
-  }
+  function roll(el,to){const from=parseInt(el.textContent)||0;if(from===to)return;const start=performance.now();
+    const step=n=>{const p=Math.min(1,(n-start)/440);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
   function bump(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),420)}
   function flyTag(pill,fr){
     const a=pill.getBoundingClientRect(),t=$('#tileFrBox').getBoundingClientRect();
     const e=document.createElement('div');e.className='fly';e.textContent=fr;
     e.style.left=a.left+'px';e.style.top=a.top+'px';document.body.appendChild(e);
     const dx=t.left+t.width/2-(a.left+a.width/2),dy=t.top+t.height/2-(a.top+a.height/2);
-    e.animate([
-      {transform:'translate(0,0) scale(.6)',opacity:0},
+    e.animate([{transform:'translate(0,0) scale(.6)',opacity:0},
       {transform:`translate(${dx*.34}px,${dy*.34-52}px) scale(1.18)`,opacity:1,offset:.34},
       {transform:`translate(${dx}px,${dy}px) scale(.9)`,opacity:1,offset:.78},
-      {transform:`translate(${dx}px,${dy}px) scale(.6)`,opacity:0}
-    ],{duration:780,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>e.remove();
+      {transform:`translate(${dx}px,${dy}px) scale(.6)`,opacity:0}],
+      {duration:780,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>e.remove();
   }
   function comboBadge(pill){
     state.combo++;clearTimeout(state.comboTimer);state.comboTimer=setTimeout(()=>state.combo=0,1500);
     if(state.combo<2)return;
-    const r=pill.getBoundingClientRect();
-    const e=document.createElement('div');e.className='combo';e.textContent='COMBO ×'+state.combo;
+    const r=pill.getBoundingClientRect();const e=document.createElement('div');e.className='combo';e.textContent='COMBO ×'+state.combo;
     e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top-8)+'px';document.body.appendChild(e);
-    e.animate([
-      {transform:'translate(-50%,0) scale(.6)',opacity:0},
-      {transform:'translate(-50%,-14px) scale(1)',opacity:1,offset:.3},
-      {transform:'translate(-50%,-36px) scale(.9)',opacity:0}
-    ],{duration:900,easing:'cubic-bezier(.2,1.4,.4,1)'}).onfinish=()=>e.remove();
+    e.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-14px) scale(1)',opacity:1,offset:.3},
+      {transform:'translate(-50%,-36px) scale(.9)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,1.4,.4,1)'}).onfinish=()=>e.remove();
   }
   function confetti(){
     const r=$('#outCard').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
     for(let i=0;i<24;i++){
-      const p=document.createElement('div');p.className='confetti';
-      p.style.left=cx+'px';p.style.top=cy+'px';
-      if(i%4===0)p.style.background='#7C9BFF';
-      if(i%6===0)p.style.borderRadius='50%';
+      const p=document.createElement('div');p.className='confetti';p.style.left=cx+'px';p.style.top=cy+'px';
+      if(i%4===0)p.style.background='#7C9BFF';if(i%6===0)p.style.borderRadius='50%';
       document.body.appendChild(p);
       const a=Math.random()*Math.PI*2,d=70+Math.random()*170;
-      p.animate([
-        {transform:'translate(0,0) rotate(0deg)',opacity:1},
-        {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+60}px) rotate(${Math.random()*540}deg)`,opacity:0}
-      ],{duration:780+Math.random()*420,easing:'cubic-bezier(.1,.6,.3,1)'}).onfinish=()=>p.remove();
+      p.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},
+        {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+60}px) rotate(${Math.random()*540}deg)`,opacity:0}],
+        {duration:780+Math.random()*420,easing:'cubic-bezier(.1,.6,.3,1)'}).onfinish=()=>p.remove();
     }
   }
   function typeXML(text,cb){
@@ -323,8 +348,7 @@
       const r=pill.getBoundingClientRect();
       pill.style.setProperty('--x',((ev?ev.clientX:r.left+r.width/2)-r.left)+'px');
       pill.style.setProperty('--y',((ev?ev.clientY:r.top+r.height/2)-r.top)+'px');
-      const original=pill.textContent;
-      pill.textContent=op.fr+' ✓';
+      const original=pill.textContent;pill.textContent=op.fr+' ✓';
       setTimeout(()=>{pill.textContent=original},880);
       flyTag(pill,op.fr);comboBadge(pill);
     }
@@ -334,18 +358,14 @@
     const id='demo-'+String(state.count).padStart(3,'0');
     $('#tilePath').textContent=id.slice(-7)+'.xml';
     $('#liveTag').textContent='WRITING…';
-    const stages=['Capturing','FR tag','Bridge','XML write'];
-    let i=0;
+    const stages=['Capturing','FR tag','Bridge','XML write'];let i=0;
     const tick=()=>{
       $('#tileStage').textContent=stages[i];
       $('#status').textContent=['Captured your click.','Matched to '+op.fr+'.','Sent to the local bridge.','Writing the XML file…'][i];
-      bump(tiles[i]);
-      i++;
+      bump(tiles[i]);i++;
       if(i<stages.length)setTimeout(tick,210);
       else setTimeout(()=>typeXML(xmlText(op),()=>{
-        $('#tileFr').textContent=op.fr;
-        $('#tileStage').textContent='Done';
-        $('#liveTag').textContent='COMMITTED';
+        $('#tileFr').textContent=op.fr;$('#tileStage').textContent='Done';$('#liveTag').textContent='COMMITTED';
         $('#status').innerHTML='Saved. <b>'+op.note+'</b>';
         bump($('#tileFrBox'));bump($('#tilePathBox'));
         toast(PRAISE[(state.count-1)%PRAISE.length]);
@@ -356,21 +376,21 @@
   }
   pills.forEach(el=>el.addEventListener('click',ev=>run(el.dataset.op,el,ev)));
   pills.forEach(p=>{
-    p.addEventListener('mousemove',e=>{
-      if(state.busy)return;
-      const r=p.getBoundingClientRect();
-      p.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.14}px,${(e.clientY-r.top-r.height/2)*.14}px)`;
-    });
+    p.addEventListener('mousemove',e=>{if(state.busy)return;const r=p.getBoundingClientRect();
+      p.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.14}px,${(e.clientY-r.top-r.height/2)*.14}px)`});
     p.addEventListener('mouseleave',()=>{p.style.transform=''});
   });
   document.querySelectorAll('.card').forEach(c=>{
-    c.addEventListener('mousemove',e=>{
-      const r=c.getBoundingClientRect();
+    c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();
       const x=((e.clientY-r.top)/r.height-.5)*-2.5,y=((e.clientX-r.left)/r.width-.5)*2.5;
-      c.style.transform=`perspective(1000px) rotateX(${x}deg) rotateY(${y}deg)`;
-    });
+      c.style.transform=`perspective(1000px) rotateX(${x}deg) rotateY(${y}deg)`});
     c.addEventListener('mouseleave',()=>{c.style.transform=''});
   });
+  document.querySelectorAll('.faq-q').forEach(q=>q.addEventListener('click',()=>{
+    const item=q.parentElement,open=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+    if(!open)item.classList.add('open');
+  }));
   addEventListener('keydown',e=>{
     if(e.target.tagName==='INPUT')return;
     const n=parseInt(e.key,10);

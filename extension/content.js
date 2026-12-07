@@ -30,7 +30,7 @@
     'background:#fff', 'color:#4F6BED', 'border:1px solid #E7ECF5',
     'box-shadow:0 2px 8px rgba(27,36,54,.08)', 'cursor:pointer', 'max-width:300px'
   ].join(';'));
-  badge.textContent = 'CW2 bridge ready';
+  badge.textContent = 'CW2 ready';
   badge.title = 'Click to open the SOE-CW2 side panel';
   badge.addEventListener('click', () => {
     chrome.runtime.sendMessage({ type: 'cw2:open-panel' });
@@ -60,19 +60,14 @@
     if (!el) return;
     const label = labelOf(el);
     if (!label) return;
-    // suppress only repeated clicks on the SAME control; distinct actions
-    // (upload, delete, copy, ...) must all be captured in real time
     if (label === lastLabel && now - last < 350) return;
     const hit = RULES.find((rule) => rule.re.test(label));
     const rule = hit || { fr: 'ACTION', method: 'observed_click' };
     last = now;
     lastLabel = label;
-    badge.textContent = rule.fr + '  ' + label.slice(0, 40);
+    badge.textContent = 'Captured: ' + label.slice(0, 32);
     chrome.runtime.sendMessage({
-      type: 'cw2:operation',
-      label,
-      fr: rule.fr,
-      method: rule.method
+      type: 'cw2:operation', label, fr: rule.fr, method: rule.method
     }).catch(() => {});
   }, true);
 
@@ -86,30 +81,7 @@
     }).catch(() => {});
   });
 
-  /* ---------- XML capture from the page ---------- */
-  // Only exclude a complete HTML document; XML fragments may legitimately
-  // contain script/style/xslt elements, so those are allowed.
-  const HTML_DOC = /<!doctype\s+html|<html\b|<head\b|<body\b/i;
-  const seen = new Set();
-
-  function escapeRegExp(value) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-
-  function looksLikeXml(text) {
-    const value = String(text || '').trim();
-    if (value.length < 5 || value.length > 200000) return false;
-    if (value[0] !== '<') return false;
-    if (HTML_DOC.test(value)) return false;
-    // skip XML declaration / DOCTYPE / comments before the root element
-    const body = value.replace(/^<\?xml[\s\S]*?\?>/i, '')
-      .replace(/^<!DOCTYPE[^>\[]*(?:\[[\s\S]*?\])?[^>]*>/i, '')
-      .replace(/^<!--[\s\S]*?-->/, '').trim();
-    const match = body.match(/^<([A-Za-z][\w:.-]*)/);
-    if (!match) return false;
-    return new RegExp('</' + escapeRegExp(match[1]) + '\\s*>\\s*$').test(body);
-  }
-
+  /* ---------- shared helpers ---------- */
   function fingerprint(text) {
     let hash = 0;
     for (let i = 0; i < text.length; i += 1) {
@@ -118,38 +90,123 @@
     return String(hash);
   }
 
+  function escapeRegExp(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function cleanText(text) {
+    return String(text || '')
+      .replace(/\r\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  /* ---------- XML block capture ---------- */
+  const HTML_DOC = /<!doctype\s+html|<html\b|<head\b|<body\b/i;
+  const seenXml = new Set();
+
+  function looksLikeXml(text) {
+    const value = String(text || '').trim();
+    if (value.length < 5 || value.length > 200000) return false;
+    if (value[0] !== '<') return false;
+    if (HTML_DOC.test(value)) return false;
+    const body = value.replace(/^<\?xml[\s\S]*?\?>/i, '')
+      .replace(/^<!DOCTYPE[^>\[]*(?:\[[\s\S]*?\])?[^>]*>/i, '')
+      .replace(/^<!--[\s\S]*?-->/, '').trim();
+    const match = body.match(/^<([A-Za-z][\w:.-]*)/);
+    if (!match) return false;
+    return new RegExp('</' + escapeRegExp(match[1]) + '\\s*>\\s*$').test(body);
+  }
+
   function captureXml() {
     const blocks = document.querySelectorAll(
       'pre, code, [data-testid*="code"], [class*="code-block"], [class*="CodeBlock"]'
     );
     blocks.forEach((node) => {
       if (node.parentElement && node.parentElement.tagName === 'PRE') return;
-      const text = (node.textContent || '').replace(/\r\n/g, '\n');
+      const text = cleanText(node.textContent);
       if (!looksLikeXml(text)) return;
-      const id = fingerprint(text);
-      if (seen.has(id)) return;
-      seen.add(id);
+      const id = 'x-' + fingerprint(text);
+      if (seenXml.has(id)) return;
+      seenXml.add(id);
       const rootMatch = text.match(/^<([A-Za-z][\w:.-]*)/);
       const root = rootMatch ? rootMatch[1] : 'document';
       badge.textContent = 'XML captured: ' + root;
       chrome.runtime.sendMessage({
-        type: 'cw2:xml',
-        id,
-        root,
-        text,
-        url: location.href,
-        at: new Date().toISOString()
+        type: 'cw2:xml', id, root, text, url: location.href, at: new Date().toISOString()
       }).catch(() => {});
     });
+  }
+
+  /* ---------- conversation capture ----------
+     DeepSeek real DOM (verified against public adapters):
+       - each turn:  .ds-message  or  [data-testid="message_content"]  or [data-virtual-list-item-key]
+       - AI answer:  inside .ds-markdown  (exclude .ds-think-content = reasoning)
+       - user prompt: text in the turn that is NOT in .ds-markdown
+     We iterate turns, and take the deepest .ds-markdown for the answer,
+     plus the remaining leading text as the user question.            */
+  const TURN_SELECTORS = [
+    '[data-virtual-list-item-key] .ds-message',
+    '.ds-message',
+    '[data-testid="message_content"]'
+  ];
+  const seenMessages = new Set();
+
+  function emitMessage(role, text) {
+    text = cleanText(text);
+    if (text.length < 2 || text.length > 50000) return;
+    const id = 'm-' + fingerprint(role + '|' + text);
+    if (seenMessages.has(id)) return;
+    seenMessages.add(id);
+    badge.textContent = 'Chat captured: ' + role;
+    chrome.runtime.sendMessage({
+      type: 'cw2:message', id, role, text, url: location.href, at: new Date().toISOString()
+    }).catch(() => {});
+  }
+
+  function captureConversation() {
+    const turns = document.querySelectorAll(TURN_SELECTORS.join(','));
+    turns.forEach((turn) => {
+      // skip a turn if a nested turn already covers it
+      if (turn.querySelector('.ds-message')) return;
+
+      // 1) AI answer: deepest .ds-markdown, excluding thinking blocks
+      const marks = Array.from(turn.querySelectorAll('.ds-markdown'))
+        .filter((m) => !m.closest('.ds-think-content'));
+      if (marks.length) {
+        // keep deepest markdown nodes only (avoid wrapper + child duplicates)
+        const deepest = marks.filter((m) => !marks.some((o) => o !== m && m.contains(o)));
+        deepest.forEach((m) => emitMessage('assistant', m.innerText || m.textContent));
+      }
+
+      // 2) user question: text in the turn outside any .ds-markdown / thinking
+      const clone = turn.cloneNode(true);
+      clone.querySelectorAll('.ds-markdown, .ds-think-content').forEach((n) => n.remove());
+      const userText = cleanText(clone.innerText || clone.textContent);
+      if (userText) emitMessage('user', userText);
+    });
+
+    // Fallback for pages that only expose message_content without .ds-message
+    if (!turns.length) {
+      document.querySelectorAll('[data-testid="message_content"]').forEach((node) => {
+        const isAi = !!node.querySelector('.ds-markdown') || /assistant|ai/i.test(node.className || '');
+        emitMessage(isAi ? 'assistant' : 'user', node.innerText || node.textContent);
+      });
+    }
+  }
+
+  function scan() {
+    captureXml();
+    captureConversation();
   }
 
   let scanTimer = null;
   function scheduleScan() {
     clearTimeout(scanTimer);
-    scanTimer = setTimeout(captureXml, 250);
+    scanTimer = setTimeout(scan, 250);
   }
 
-  captureXml();
+  scan();
   const observer = new MutationObserver(scheduleScan);
   observer.observe(document.documentElement, { childList: true, subtree: true });
 })();

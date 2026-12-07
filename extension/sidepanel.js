@@ -3,6 +3,7 @@ const countEl = document.getElementById('count');
 const known = new Set();
 const pending = new Set();
 let firstRender = true;
+let lastCount = -1;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (c) => ({
@@ -62,6 +63,12 @@ async function render() {
 
   const newCount = items.length;
   countEl.innerHTML = '<b id="count-num">' + newCount + '</b> ' + (newCount === 1 ? 'event' : 'events');
+  if (lastCount >= 0 && newCount !== lastCount) {
+    const num = countEl.querySelector('b');
+    num.classList.add('bump');
+    setTimeout(() => num.classList.remove('bump'), 320);
+  }
+  lastCount = newCount;
 
   if (!items.length) {
     streamEl.innerHTML = '<p class="empty"><span class="spark">◇</span>Interact with chat.deepseek.com — actions and XML appear here live.</p>';

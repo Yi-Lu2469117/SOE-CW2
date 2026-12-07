@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
-  <header>
+  <header class="glass">
     <div class="dot" id="status-dot"></div>
     <div>
       <h1>Conversation context bridge</h1>
@@ -15,14 +15,14 @@
     </div>
   </header>
 
-  <section>
+  <section class="glass">
     <h2>Live page operations</h2>
     <p class="hint">Click controls on chat.deepseek.com. Each action is mapped to a functional requirement.</p>
     <div id="events" class="events"><p class="empty">No operation captured yet.</p></div>
     <button id="clear-events" class="ghost">Clear captured events</button>
   </section>
 
-  <section>
+  <section class="glass">
     <h2>Prototype actions</h2>
     <div class="actions">
       <button id="demo">Run end-to-end demo</button>
@@ -35,12 +35,12 @@
     </label>
   </section>
 
-  <section>
+  <section class="glass">
     <h2>Call log</h2>
     <pre id="log">Ready.</pre>
   </section>
 
-  <footer>
+  <footer class="glass" style="padding:12px 14px">
     <a href="https://github.com/Yi-Lu2469117/SOE-CW2" target="_blank" rel="noreferrer">Source and documentation</a>
   </footer>
   <script src="sidepanel.js"></script>

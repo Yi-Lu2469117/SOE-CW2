@@ -31,6 +31,13 @@ main { padding: 16px 18px 18px; }
   background: #F4F7FF; border: 1px solid #E4EBFC; border-radius: 10px;
   color: #5A6B8C; font-size: 11.5px; line-height: 1.55; }
 .notice-icon { color: var(--blue); font-size: 14px; line-height: 1.2; flex: 0 0 auto; }
+.capture-current { display: block; width: 100%; margin: -8px 0 18px; padding: 9px 12px;
+  border: 1px solid #D9E2FA; border-radius: 9px; background: #fff; color: var(--blue);
+  font-size: 11.5px; font-weight: 650; cursor: pointer;
+  transition: background .2s, border-color .2s, transform .18s; }
+.capture-current:hover { background: #F4F7FF; border-color: #B9C8F3; }
+.capture-current:active { transform: scale(.99); }
+.capture-current.done { color: #0F8A5F; border-color: #A7E8C4; background: #F0FBF5; }
 
 .section-head { display: flex; align-items: center; gap: 8px; }
 h2 { font-size: 13px; font-weight: 700; margin: 0; letter-spacing: -.01em; }

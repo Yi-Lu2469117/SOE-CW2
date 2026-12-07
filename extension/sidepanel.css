@@ -5,37 +5,39 @@
   --mute: #8592A8;
   --line: #E7ECF5;
 }
-* { box-sizing: border-box; }
-body { margin: 0; width: 380px; font-size: 13px; line-height: 1.55; background: #fff; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+body { font-size: 13px; line-height: 1.55; background: #fff; }
 
-/* header: flat, one hairline */
+/* header: flat, one hairline, never overflow */
 header { display: flex; align-items: center; gap: 9px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
-.logo { display: inline-flex; width: 22px; height: 22px; flex: none; }
+.logo { display: inline-flex; width: 22px; height: 22px; flex: 0 0 22px; }
 .logo svg { width: 100%; height: 100%; display: block; }
-h1 { font-size: 15px; font-weight: 600; margin: 0; white-space: nowrap; }
+h1 { font-size: 15px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 h1 b { color: var(--blue); }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; margin-left: auto; flex: none; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; margin-left: auto; flex: 0 0 8px; }
 .dot.on { background: #10B981; }
 .dot.off { background: #EF4444; }
 
-/* flat sections, no cards, no glass */
+/* flat sections, no cards, no glass, full width fit */
 main { padding: 4px 18px 18px; }
 section { padding: 18px 0 20px; border-bottom: 1px solid var(--line); }
 section:last-child { border-bottom: 0; }
 h2 { font-size: 11px; font-weight: 600; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .08em; color: var(--blue); }
-.hint, .empty { color: var(--mute); font-size: 12px; margin: 0 0 12px; }
+.hint, .empty { color: var(--mute); font-size: 12px; margin: 0 0 12px; overflow-wrap: anywhere; }
 
-/* event list */
-.events { max-height: 160px; overflow: auto; }
-.event { padding: 8px 0; border-bottom: 1px solid #F1F4F9; font-size: 12px; }
+/* event list: vertical scroll only */
+.events { max-height: 160px; overflow-y: auto; overflow-x: hidden; }
+.event { padding: 8px 0; border-bottom: 1px solid #F1F4F9; font-size: 12px; overflow-wrap: anywhere; }
 .event:last-child { border-bottom: 0; }
 .tag { display: inline-block; min-width: 40px; font-weight: 600; color: var(--blue); }
 .time { color: #A9B6D0; font-size: 11px; margin-left: 6px; float: right; }
 
-/* actions */
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-button { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px;
-  background: #fff; color: var(--blue); cursor: pointer; font-size: 12px; font-weight: 600; }
+/* actions: two columns that shrink with the panel */
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+button { border: 1px solid var(--line); border-radius: 10px; padding: 9px 6px;
+  background: #fff; color: var(--blue); cursor: pointer; font-size: 12px; font-weight: 600;
+  overflow-wrap: anywhere; text-align: center; }
 button:hover { background: #F5F8FF; border-color: var(--blue); }
 button:active { background: #EAF0FF; }
 button.ghost { color: var(--mute); }
@@ -43,11 +45,12 @@ button.ghost:hover { color: var(--blue); }
 #clear-events { margin-top: 12px; padding: 6px 10px; font-size: 11px; color: var(--mute); }
 
 .field { display: block; color: var(--mute); font-size: 12px; margin-top: 14px; }
-input { width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
+input { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
   background: #fff; color: #1B2436; font: inherit; }
 input:focus { outline: none; border-color: var(--blue); }
 pre { background: #FAFBFE; border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-height: 180px;
-  overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 11px; margin: 8px 0 0; color: #475569; }
+  overflow-y: auto; overflow-x: hidden; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+  font-size: 11px; margin: 8px 0 0; color: #475569; }
 
-footer { border-top: 1px solid var(--line); padding: 14px 18px; font-size: 11px; }
+footer { border-top: 1px solid var(--line); padding: 14px 18px; overflow-wrap: anywhere; }
 a { color: var(--blue); text-decoration: none; }

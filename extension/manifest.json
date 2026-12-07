@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SOE-CW2",
-  "version": "1.4.0",
-  "description": "Captures only the DeepSeek conversation started after you open the panel, with one clean bubble per message and one-click XML download.",
+  "version": "1.4.1",
+  "description": "Captures the DeepSeek conversation with one clean bubble per message. Auto-injects on panel open; grab new messages or the current chat, then download as XML.",
   "permissions": [
     "storage",
     "sidePanel",

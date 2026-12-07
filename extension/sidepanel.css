@@ -24,6 +24,11 @@ header { display: flex; align-items: center; gap: 10px; padding: 16px 18px;
 header:hover .logo svg { transform: rotate(-12deg) scale(1.12); }
 h1 { font-size: 14.5px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
 h1 b { color: var(--blue); }
+.live { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+  background: #EAF0FF; color: var(--blue); font: 700 9px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .08em; }
+.live::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--blue); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; margin-left: auto; flex: 0 0 8px; position: relative;
   box-shadow: 0 0 0 3px rgba(16,185,129,.14); }
 .dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid #10B981; animation: ping 2.4s ease-out infinite; }
@@ -51,8 +56,9 @@ main { padding: 0 16px 20px; }
 .entry.xml::before { border-color: #10B981; }
 .entry::after { content: ""; position: absolute; left: 7px; top: 28px; bottom: -6px; width: 1px; background: var(--line); }
 .entry:last-child::after { display: none; }
-.entry.enter { animation: slideIn .42s var(--spring); }
+.entry.enter { animation: slideIn .42s var(--spring), entryFlash 1.4s ease; }
 @keyframes slideIn { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:none} }
+@keyframes entryFlash { 0%{background:rgba(234,240,255,.7)} 100%{background:transparent} }
 .entry:hover::before { transform: scale(1.35); box-shadow: 0 0 0 4px rgba(79,107,237,.1); }
 .entry-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #EAF0FF; color: var(--blue); font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; }

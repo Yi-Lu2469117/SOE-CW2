@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SOE-CW2",
-  "version": "1.1.0",
-  "description": "Captures DeepSeek chat-page actions and XML blocks in a live side panel; download XML locally.",
+  "version": "1.2.0",
+  "description": "Simple side panel that captures XML from DeepSeek and downloads it in one click, with a plain-English activity list.",
   "permissions": [
     "storage",
     "sidePanel",

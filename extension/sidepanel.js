@@ -3,12 +3,82 @@ const logEl = document.getElementById('log');
 const dot = document.getElementById('status-dot');
 const statusText = document.getElementById('status-text');
 const eventsEl = document.getElementById('events');
+const xmlListEl = document.getElementById('xml-list');
 
 function log(message, value) {
   const stamp = new Date().toLocaleTimeString();
   const text = value === undefined ? message : message + ': ' + JSON.stringify(value, null, 2);
   logEl.textContent = '[' + stamp + '] ' + text + '\n' + logEl.textContent;
 }
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+}
+
+function highlightXml(raw) {
+  return escapeHtml(raw)
+    .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-comment">$1</span>')
+    .replace(/(&lt;\/?)([\w:.-]+)/g, '$1<span class="tok-tag">$2</span>')
+    .replace(/([\w:.-]+)=(&quot;[\s\S]*?&quot;|'[^']*')/g, '<span class="tok-attr">$1</span>=<span class="tok-value">$2</span>');
+}
+
+function downloadText(text, filename) {
+  const blob = new Blob([text], { type: 'application/xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function safeName(root) {
+  return String(root || 'document').replace(/[^A-Za-z0-9_.-]/g, '_');
+}
+
+async function refreshXml() {
+  const response = await chrome.runtime.sendMessage({ type: 'cw2:get-xml' });
+  const items = (response && response.items) || [];
+  if (!items.length) {
+    xmlListEl.innerHTML = '<p class="empty">No XML captured yet. Open a DeepSeek chat containing an XML code block.</p>';
+    return;
+  }
+  xmlListEl.innerHTML = items.slice().reverse().map((item) => {
+    const code = highlightXml(item.text);
+    const stamp = (item.at || '').slice(11, 19);
+    return '<div class="xml-item">' +
+      '<div class="xml-meta">' +
+        '<span class="xml-tag">&lt;' + escapeHtml(item.root) + '&gt;</span>' +
+        '<span class="xml-info">' + item.text.length + ' chars</span>' +
+        '<span class="xml-info time">' + escapeHtml(stamp) + '</span>' +
+      '</div>' +
+      '<pre class="xml-code">' + code + '</pre>' +
+      '<div class="xml-actions">' +
+        '<button class="primary" data-download="' + escapeHtml(item.id) + '">Download .xml</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+xmlListEl.addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-download]');
+  if (!button) return;
+  const id = button.getAttribute('data-download');
+  const response = await chrome.runtime.sendMessage({ type: 'cw2:get-xml' });
+  const item = ((response && response.items) || []).find((entry) => entry.id === id);
+  if (!item) return;
+  downloadText(item.text, safeName(item.root) + '-' + id.slice(0, 8) + '.xml');
+  log('XML downloaded', item.root + ' (' + item.text.length + ' chars)');
+});
+
+document.getElementById('clear-xml').addEventListener('click', async () => {
+  await chrome.runtime.sendMessage({ type: 'cw2:clear-xml' });
+  refreshXml();
+});
 
 async function invoke(method, args = [], kwargs = {}) {
   const response = await fetch(BRIDGE + '/api/invoke', {
@@ -29,7 +99,7 @@ async function checkStatus() {
     statusText.textContent = 'Local bridge online · ' + body.store;
   } catch (error) {
     dot.className = 'dot off';
-    statusText.textContent = 'Local bridge offline · run bridge/server.py';
+    statusText.textContent = 'Local bridge offline · XML capture still works locally';
   }
 }
 
@@ -41,15 +111,9 @@ async function refreshEvents() {
     return;
   }
   eventsEl.innerHTML = events.slice().reverse().map((e) =>
-    '<div class="event"><span class="tag">' + e.fr + '</span>' +
-    escapeHtml(e.label) + '<span class="time">' + e.at.slice(11, 19) + '</span></div>'
+    '<div class="event"><span class="tag">' + escapeHtml(e.fr) + '</span>' +
+    escapeHtml(e.label) + '<span class="time">' + (e.at || '').slice(11, 19) + '</span></div>'
   ).join('');
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[c]);
 }
 
 document.getElementById('demo').addEventListener('click', async () => {
@@ -100,6 +164,8 @@ document.getElementById('clear-events').addEventListener('click', async () => {
 });
 
 checkStatus();
+refreshXml();
 refreshEvents();
 setInterval(checkStatus, 5000);
+setInterval(refreshXml, 1500);
 setInterval(refreshEvents, 1000);
